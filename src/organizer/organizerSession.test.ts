@@ -25,7 +25,10 @@ afterEach(() => {
 	clockTime = startTime;
 });
 
-// A session over a fresh store, its clock reading clockTime, and the store it saves to.
+/*
+ * A session over a store holding the Tournament given, if any, its clock reading clockTime, and
+ * the store it saves to.
+ */
 const createSession = (saved?: Tournament) => {
 	const store = createLocalStorageStore<Tournament>(key, tournamentVersion);
 	if (saved) {

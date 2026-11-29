@@ -1,8 +1,7 @@
 /*
  * The Organizer's session: the one step every change made on the Organizer screen is saved
- * through, and the random source the screen's commands shuffle with. Plain TypeScript, built from
- * a store, a clock and a random source, so a test can build one over its own store, clock and
- * seeded random and save exactly as the Organizer's window does (ADR-0002).
+ * through, and the random source the screen's commands shuffle with. Plain TypeScript, outside
+ * React (ADR-0002), built from the store, clock and random source it is given.
  */
 import type { Result } from '../result';
 import type { Store } from '../storage';

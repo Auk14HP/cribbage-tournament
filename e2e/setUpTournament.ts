@@ -5,9 +5,9 @@ import { test as base, expect, type BrowserContext, type Page } from '@playwrigh
 /*
  * Seeds every window's random source, so each run makes the same Draw and a layout that once
  * squeezed a column, or a pair of names that once overflowed a card, comes back each time. The app
- * shuffles the Draw and picks the TV's Fun Facts with a seeded random source when the page finds
- * `cribbageSeed` set before it loads (`src/main.tsx`). Set in each window the context opens, a TV
- * opened from the Open TV display link included.
+ * shuffles the Draw, and the TV window picks its Fun Facts, with a seeded random source when the
+ * page finds `cribbageSeed` set before it loads (`src/main.tsx`). Set in each window the context
+ * opens, a TV opened from the Open TV display link included.
  */
 const seedRandom = async (context: BrowserContext, seed: number) => {
 	await context.addInitScript((initialSeed) => {
@@ -56,8 +56,8 @@ const setCalendarToNovember = async (context: BrowserContext) => {
 
 /*
  * Playwright's test, with every browser context's random source seeded, so no test depends on a
- * random Draw or Fun Fact, and its calendar in November, so no test depends on the month's TV
- * Theme. A test that wants another Draw sets its own seed: `test.use({ seed: 7 })`.
+ * random Draw or a random Fun Fact on the TV, and its calendar in November, so no test depends on
+ * the month's TV Theme. A test that wants another Draw sets its own seed: `test.use({ seed: 7 })`.
  */
 export const test = base.extend<{ seed: number }>({
 	seed: [1, { option: true }],

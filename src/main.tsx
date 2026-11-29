@@ -31,8 +31,8 @@ const heartbeatStore = createLocalStorageStore<TvHeartbeat>(
 	tvHeartbeatVersion,
 );
 /*
- * The random source the Draw and the TV's Fun Facts draw on. The browser tests set a seed before
- * the page loads, in every window they open, so each run makes the same Draw and Fun Facts.
+ * The random source the Draw and the TV's Fun Facts draw on: seeded, so it gives the same numbers
+ * every time, when `cribbageSeed` is set before the page loads, and Math.random otherwise.
  */
 const { cribbageSeed } = globalThis as { cribbageSeed?: number };
 const random = cribbageSeed === undefined ? Math.random : createSeededRandom(cribbageSeed);
