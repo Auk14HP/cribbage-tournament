@@ -7,10 +7,8 @@ import { Organizer } from './Organizer';
 import {
 	listWaitingBadges,
 	listWaitingText,
-	playIntoLosersBracket,
 	readTextAloud,
 	saveTournament,
-	setUpDraw,
 	waitSeconds,
 } from '../screenTestHelpers';
 import { createLocalStorageStore } from '../storage';
@@ -34,8 +32,10 @@ import {
 	expectOk,
 	hasBothPlayersKnown,
 	playDrawStaying,
+	playIntoLosersBracket,
 	recordWin as recordWinOn,
 	registerPlayers,
+	setUpDraw,
 } from '../tournament/testSetup';
 import { createSeededRandom } from '../seededRandom';
 import { themeChoiceVersion, type ThemeChoice } from './themes';

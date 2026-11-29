@@ -34,18 +34,15 @@ import {
 	type Player,
 	type Tournament,
 } from '../tournament';
-import {
-	playIntoLosersBracket,
-	saveTournament,
-	setUpDraw,
-	waitSeconds,
-} from '../screenTestHelpers';
+import { saveTournament, waitSeconds } from '../screenTestHelpers';
 import {
 	expectOk,
 	findMatchOf,
 	hasBothPlayersKnown,
 	playDrawStaying,
+	playIntoLosersBracket,
 	registerPlayers,
+	setUpDraw,
 	setUpHeldPlace,
 } from '../tournament/testSetup';
 import { createSeededRandom } from '../seededRandom';

@@ -2,9 +2,7 @@
 import { act, screen, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { OrganizerSession } from './organizer/organizerSession';
-import { makeDraw, setBoardCount, showHouseRules, start, type Tournament } from './tournament';
-import { expectOk, playDrawStaying, registerPlayers } from './tournament/testSetup';
-import { createSeededRandom } from './seededRandom';
+import type { Tournament } from './tournament';
 
 /*
  * An element's text as a screen reader reads it: without the parts hidden from it,
@@ -27,29 +25,6 @@ export const listWaitingText = () => listWaitingRows().map(readTextAloud);
 // The letter on each Waiting for a Board row's bracket badge, in turn.
 export const listWaitingBadges = () =>
 	listWaitingRows().map((row) => within(row).getByTestId('bracket badge').textContent);
-
-/*
- * A Tournament with the named Players registered, that many Boards set out, and the Draw made,
- * shuffled by a seeded random source.
- */
-export const setUpDraw = (names: readonly string[], { boards }: { boards: number }): Tournament => {
-	const registered = registerPlayers(...names);
-	const typed = String(boards);
-	const withBoards = expectOk(setBoardCount(registered, typed));
-	const onHouseRules = expectOk(showHouseRules(withBoards));
-	const random = createSeededRandom(1);
-	return expectOk(makeDraw(onHouseRules, random));
-};
-
-/*
- * 6 Players on 3 Boards, Started, the Draw's three Matches played and their losers staying: the
- * Losers Bracket is one Match on a Board and a Bye Player waiting for one.
- */
-export const playIntoLosersBracket = (): Tournament => {
-	const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev'], { boards: 3 });
-	const started = expectOk(start(drawn));
-	return playDrawStaying(started);
-};
 
 /*
  * Saves the Tournament through the Organizer's session, as the Organizer's window does: Auto's

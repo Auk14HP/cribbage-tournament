@@ -95,7 +95,7 @@ export const setUpTournament = ({ players, boards }: TournamentSize): Tournament
 };
 
 // A Tournament with the named Players registered, in order.
-export const registerPlayers = (...names: string[]): Tournament => {
+export const registerPlayers = (...names: readonly string[]): Tournament => {
 	let tournament = createTournament();
 	for (const name of names) {
 		tournament = expectOk(registerPlayer(tournament, name));
@@ -123,6 +123,18 @@ export const makeSeededDraw = ({
 }: TournamentSetup): Result<Tournament> => {
 	const registered = setUpTournament({ players, boards });
 	return makeDrawAfterHouseRules(registered, createSeededRandom(seed));
+};
+
+/*
+ * A Tournament with the named Players registered, that many Boards set out, and the Draw made,
+ * shuffled by a seeded random source.
+ */
+export const setUpDraw = (names: readonly string[], { boards }: { boards: number }): Tournament => {
+	const registered = registerPlayers(...names);
+	const typed = String(boards);
+	const withBoards = expectOk(setBoardCount(registered, typed));
+	const random = createSeededRandom(1);
+	return expectOk(makeDrawAfterHouseRules(withBoards, random));
 };
 
 // A Tournament that has made its Draw and Started.
@@ -248,4 +260,14 @@ export const findByePlayerStillToPlay = (tournament: Tournament) => {
 	)!;
 	const byePlayer = firstMatch.players.find((p) => isByePlayerIn(tournament, p)) as Player;
 	return { byePlayer, firstMatch };
+};
+
+/*
+ * 6 Players on 3 Boards, Started, the Draw's three Matches played and their losers staying: the
+ * Losers Bracket is one Match on a Board and a Bye Player waiting for one.
+ */
+export const playIntoLosersBracket = (): Tournament => {
+	const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev'], { boards: 3 });
+	const started = expectOk(start(drawn));
+	return playDrawStaying(started);
 };
