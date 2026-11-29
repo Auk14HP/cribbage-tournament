@@ -7,7 +7,6 @@ import {
 	type Player,
 } from './index';
 import {
-	createSeededRandom,
 	expectOk,
 	findMatchOf,
 	findOpponentIn,
@@ -20,6 +19,7 @@ import {
 	setUpTournament,
 	startTournament,
 } from './testSetup';
+import { createSeededRandom } from '../seededRandom';
 
 describe('swapping two Players on Tonight’s Draw', () => {
 	it('trades their places, each Match keeping its Board, and swapping them back restores the Draw', () => {

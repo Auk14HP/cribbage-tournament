@@ -6,7 +6,8 @@ import { Display } from './Display';
 import { funFacts } from './funFacts';
 import { christmasFunFacts } from './tvThemeFunFacts';
 import type { Result } from '../result';
-import { createLocalStorageStore, type Store } from '../storage';
+import { createLocalStorageStore } from '../storage';
+import { createOrganizerSession, type OrganizerSession } from '../organizer/organizerSession';
 import { tvHeartbeatVersion, type TvHeartbeat } from '../tvHeartbeat';
 import {
 	makeDraw,
@@ -40,7 +41,6 @@ import {
 	waitSeconds,
 } from '../screenTestHelpers';
 import {
-	createSeededRandom,
 	expectOk,
 	findMatchOf,
 	hasBothPlayersKnown,
@@ -48,6 +48,7 @@ import {
 	registerPlayers,
 	setUpHeldPlace,
 } from '../tournament/testSetup';
+import { createSeededRandom } from '../seededRandom';
 
 const key = 'display-test';
 const heartbeatKey = 'display-heartbeat-test';
@@ -68,14 +69,14 @@ afterEach(() => {
 
 describe('the display route', () => {
 	it('shows registered Players and the count, updating when the Tournament is saved', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		expect(screen.getByText('0 Players registered')).toBeInTheDocument();
 
 		const registered = registerPlayer(createTournament(), 'Big Dave');
 		if (!registered.ok) {
 			throw new Error(registered.reason);
 		}
-		saveTournament(store, registered.value);
+		saveTournament(session, registered.value);
 
 		expect(screen.getByText('1 Player registered')).toBeInTheDocument();
 		const playersList = within(screen.getByRole('list', { name: 'Players' }));
@@ -85,11 +86,11 @@ describe('the display route', () => {
 	});
 
 	it('opens with the Tournament’s title and the night’s date, written out', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		expect(readHeading()).toBe(tournamentTitle);
 
 		const registered = registerPlayer(createTournament(), 'Ron', monday);
-		saveOutcome(store, registered);
+		saveOutcome(session, registered);
 
 		expect(readHeading()).toBe(tournamentTitle);
 		expect(screen.getByText('Monday, November 9, 2026')).toBeInTheDocument();
@@ -100,11 +101,11 @@ describe('the display route', () => {
 describe('the TV Theme', () => {
 	it('draws the TV in the TV Theme of the Tournament’s month, or of today’s before anyone registers', () => {
 		vi.setSystemTime(decemberNight);
-		const store = showDisplay();
+		const session = showDisplay();
 		expect(readTvTheme()).toBe('christmas');
 
 		const blank = createTournament();
-		saveOutcome(store, registerPlayer(blank, 'Ron', monday));
+		saveOutcome(session, registerPlayer(blank, 'Ron', monday));
 
 		expect(readTvTheme()).toBe('classic');
 	});
@@ -112,10 +113,10 @@ describe('the TV Theme', () => {
 	it('changes at once to the TV Theme the Organizer picks in another window', () => {
 		vi.setSystemTime(decemberNight);
 		const registered = registerPlayers('Ron', 'Sue');
-		const store = showDisplay(registered);
+		const session = showDisplay(registered);
 		expect(readTvTheme()).toBe('christmas');
 
-		saveOutcome(store, pickTvTheme(registered, 'classic'));
+		saveOutcome(session, pickTvTheme(registered, 'classic'));
 
 		expect(readTvTheme()).toBe('classic');
 	});
@@ -223,7 +224,7 @@ describe('the Fun Fact line', () => {
 	it('shows a named Player’s new name at once, and replaces a fact naming a removed Player at once', () => {
 		vi.useFakeTimers({ now: monday });
 		let tournament = registerPlayers('Ron', 'Sue', 'Joe', 'Bev');
-		const store = showDisplay(tournament);
+		const session = showDisplay(tournament);
 		while (parseFunFact(tournament.players).names.length === 0) {
 			waitSeconds(12);
 		}
@@ -231,13 +232,13 @@ describe('the Fun Fact line', () => {
 		const namedPlayer = tournament.players.find((p) => p.name === names[0])!;
 
 		tournament = expectOk(renamePlayer(tournament, namedPlayer.id, 'Ronnie-Lou'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		const renamed = parseFunFact(tournament.players);
 		expect(renamed.fact).toBe(fact);
 		expect(renamed.names).toContain('Ronnie-Lou');
 
 		tournament = expectOk(removePlayer(tournament, namedPlayer.id));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		const replaced = parseFunFact(tournament.players);
 		expect(replaced.fact).not.toBe(fact);
 		expect(replaced.names).not.toContain('Ronnie-Lou');
@@ -245,7 +246,7 @@ describe('the Fun Fact line', () => {
 
 	it('mixes in Christmas’s own Fun Facts while Christmas is the TV Theme, and only then', () => {
 		vi.useFakeTimers({ now: decemberNight });
-		const store = showDisplay();
+		const session = showDisplay();
 		const isNameless = (fact: string) => !fact.includes('{A}');
 		const christmasNamelessCount = christmasFunFacts.filter(isNameless).length;
 		const namelessCount = funFacts.filter(isNameless).length;
@@ -256,7 +257,7 @@ describe('the Fun Fact line', () => {
 		expect(new Set(christmasShown.map(({ fact }) => fact)).size).toBe(christmasNamelessCount);
 
 		const blank = createTournament();
-		saveOutcome(store, pickTvTheme(blank, 'classic'));
+		saveOutcome(session, pickTvTheme(blank, 'classic'));
 		const classicFacts = collectFunFacts(namelessCount, []);
 
 		const christmasAfterPick = classicFacts
@@ -268,10 +269,10 @@ describe('the Fun Fact line', () => {
 	it('is gone once the Organizer moves on from registration', () => {
 		vi.useFakeTimers({ now: monday });
 		const registered = registerPlayers('Ron', 'Sue');
-		const store = showDisplay(registered);
+		const session = showDisplay(registered);
 		expect(readFunFact()).toMatch(/^Fun fact: /);
 
-		saveOutcome(store, showHouseRules(registered));
+		saveOutcome(session, showHouseRules(registered));
 
 		expect(screen.queryByText(/^Fun fact: /)).not.toBeInTheDocument();
 		waitSeconds(13);
@@ -281,31 +282,31 @@ describe('the Fun Fact line', () => {
 
 describe('the House Rules screen', () => {
 	it('shows its heading and a live count of the Players tonight, with no House Rule until the first is shown', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		const registered = registerPlayers('Big Dave');
 
-		saveOutcome(store, showHouseRules(registered));
+		saveOutcome(session, showHouseRules(registered));
 
 		expect(readHeading()).toBe('House Rules');
 		expect(screen.getByText('1 Player tonight')).toBeInTheDocument();
 		expect(screen.queryByRole('list', { name: 'Players' })).not.toBeInTheDocument();
 		expect(listHouseRulesText()).toEqual([]);
 
-		const backAtRegistration = expectOk(goBackToRegistration(store.load()!));
+		const backAtRegistration = expectOk(goBackToRegistration(session.store.load()!));
 		const withLateArrival = expectOk(registerPlayer(backAtRegistration, 'Sue'));
-		saveOutcome(store, showHouseRules(withLateArrival));
+		saveOutcome(session, showHouseRules(withLateArrival));
 
 		expect(screen.getByText('2 Players tonight')).toBeInTheDocument();
 	});
 
 	it('shows only the House Rules shown so far, in order, the latest emphasized, updating live', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		const registered = registerPlayers('Big Dave', 'Sue');
 		let tournament = expectOk(showHouseRules(registered));
 		tournament = expectOk(showNextHouseRule(tournament));
 		tournament = expectOk(showNextHouseRule(tournament));
 
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		expect(listHouseRulesText()).toEqual([
 			'31 scores 2 points. No extra point for the go.',
@@ -313,11 +314,11 @@ describe('the House Rules screen', () => {
 		]);
 		expect(findLatestHouseRule()).toHaveTextContent('No muggins.');
 
-		saveOutcome(store, hideLastHouseRule(tournament));
+		saveOutcome(session, hideLastHouseRule(tournament));
 		expect(listHouseRulesText()).toEqual(['31 scores 2 points. No extra point for the go.']);
 		expect(findLatestHouseRule()).toHaveTextContent('31 scores 2 points.');
 
-		saveOutcome(store, showAllHouseRules(tournament));
+		saveOutcome(session, showAllHouseRules(tournament));
 		expect(listHouseRulesText()).toHaveLength(4);
 		expect(findLatestHouseRule()).toHaveTextContent(
 			'Tell the Organizer who won as soon as your game ends.',
@@ -325,21 +326,21 @@ describe('the House Rules screen', () => {
 	});
 
 	it('gives way to Tonight’s Players on going back to registration, returns with the same House Rules shown, and gives way to Tonight’s Draw once the Draw is made', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		const registered = registerPlayers('Big Dave', 'Sue');
 		const withBoards = expectOk(setBoardCount(registered, '1'));
 		let tournament = expectOk(showHouseRules(withBoards));
 		tournament = expectOk(showNextHouseRule(tournament));
 		tournament = expectOk(showNextHouseRule(tournament));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('House Rules');
 
 		tournament = expectOk(goBackToRegistration(tournament));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe(tournamentTitle);
 
 		tournament = expectOk(showHouseRules(tournament));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('House Rules');
 		expect(listHouseRulesText()).toEqual([
 			'31 scores 2 points. No extra point for the go.',
@@ -347,7 +348,7 @@ describe('the House Rules screen', () => {
 		]);
 
 		const random = createSeededRandom(1);
-		saveOutcome(store, makeDraw(tournament, random));
+		saveOutcome(session, makeDraw(tournament, random));
 		expect(readHeading()).toBe('Tonight’s Draw');
 	});
 });
@@ -355,10 +356,10 @@ describe('the House Rules screen', () => {
 describe('Tonight’s Draw screen', () => {
 	it('shows the Winners Bracket headed Tonight’s Draw, each Match on a Board with its Players, Bye Players in Round 2, with no countdown ring, until Start', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
+		const session = showDisplay();
 		const tournament = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe'], { boards: 3 });
 
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		/*
 		 * 5 Players: a first-Round Match on Board 1, and in Round 2 a Bye Player at Board 2 waiting
@@ -380,22 +381,22 @@ describe('Tonight’s Draw screen', () => {
 		expect(screen.queryByTestId('countdown ring')).not.toBeInTheDocument();
 
 		const started = expectOk(start(tournament));
-		saveTournament(store, started);
+		saveTournament(session, started);
 
 		expect(readHeading()).toBe('Winners Bracket');
 	});
 
 	it('updates as Swaps are made', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		// 8 Players on 4 Boards: four first-Round Matches, each on a Board.
 		const names = ['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev', 'Ron', 'Kim'];
 		const tournament = setUpDraw(names, { boards: 4 });
 		const [onBoard1, onBoard2] = getMatchesOnBoards(tournament);
 		const [playerA] = onBoard1.players as [Player, Player];
 		const [playerB] = onBoard2.players as [Player, Player];
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
-		saveOutcome(store, swapPlayers(tournament, playerA.id, playerB.id));
+		saveOutcome(session, swapPlayers(tournament, playerA.id, playerB.id));
 
 		expect(findCardOnBoard('Round 1', 1)).toHaveTextContent(playerB.name);
 		expect(findCardOnBoard('Round 1', 1)).not.toHaveTextContent(playerA.name);
@@ -403,14 +404,14 @@ describe('Tonight’s Draw screen', () => {
 	});
 
 	it('shows a Match waiting for a Board as a card with its Player and no Board, with no list of them', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		/*
 		 * 5 Players on 2 Boards: the first-Round Match and the Bye Players' Match take the Boards,
 		 * and the Bye Player waiting for a winner waits for a Board too.
 		 */
 		const tournament = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe'], { boards: 2 });
 
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		const [waiting] = getWaitingForBoard(tournament);
 		const card = findCardOf('Round 2', waiting.players[0].name);
@@ -421,7 +422,7 @@ describe('Tonight’s Draw screen', () => {
 
 describe('the Winners Bracket screen', () => {
 	it('shows the bracket after Start, with Bye Players in Round 2, updating live', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue'], { boards: 2 });
 		let tournament = expectOk(start(drawn));
 		const seatedMatches = getMatchesOnBoards(tournament);
@@ -430,7 +431,7 @@ describe('the Winners Bracket screen', () => {
 		const [byePlayer] = seatedMatches.find((m) => m !== firstMatch)!.players;
 		const recordWinnerOf = (match: typeof firstMatch.match, winner: Player) => {
 			tournament = expectOk(recordWinner(tournament, match, winner.id, 'leaving'));
-			saveTournament(store, tournament);
+			saveTournament(session, tournament);
 		};
 		// What a Round's column shows, a Match per item.
 		const listRound = (name: string) =>
@@ -439,7 +440,7 @@ describe('the Winners Bracket screen', () => {
 				.flatMap((list) => within(list).queryAllByRole('listitem'))
 				.map((item) => item.textContent);
 
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		/*
 		 * 3 Players in a 4-place bracket: one first-Round Match, and a Bye
@@ -458,15 +459,15 @@ describe('the Winners Bracket screen', () => {
 describe('the TV cycle', () => {
 	it('holds Tonight’s Draw until Start, then with only the Winners Bracket shows it, with no countdown ring', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
+		const session = showDisplay();
 		let tournament = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe'], { boards: 3 });
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		waitSeconds(21);
 		expect(readHeading()).toBe('Tonight’s Draw');
 
 		tournament = expectOk(start(tournament));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('Winners Bracket');
 		expect(screen.queryByTestId('countdown ring')).not.toBeInTheDocument();
 		waitSeconds(21);
@@ -476,9 +477,9 @@ describe('the TV cycle', () => {
 
 	it('cycles the Winners Bracket and the Losers Bracket, each for the set time', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
+		const session = showDisplay();
 		let tournament = playIntoLosersBracket();
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		expect(readHeading()).toBe('Winners Bracket');
 		waitSeconds(19);
@@ -490,7 +491,7 @@ describe('the TV cycle', () => {
 
 		// A new time takes effect without a refresh, restarting the screen on show.
 		tournament = expectOk(setScreenSeconds(tournament, '5'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('Winners Bracket');
 		waitSeconds(4);
 		expect(readHeading()).toBe('Winners Bracket');
@@ -500,12 +501,12 @@ describe('the TV cycle', () => {
 
 	it('shows a countdown ring that fills over each screen’s time and starts again with each screen and each new time', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
+		const session = showDisplay();
 		expect(readHeading()).toBe(tournamentTitle);
 		expect(screen.queryByTestId('countdown ring')).not.toBeInTheDocument();
 
 		let tournament = playIntoLosersBracket();
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		const firstCountdownRing = screen.getByTestId('countdown ring');
 		expect(firstCountdownRing).toHaveAttribute('aria-hidden', 'true');
 		expect(firstCountdownRing).toHaveStyle({ '--countdown-duration': '20s' });
@@ -519,15 +520,15 @@ describe('the TV cycle', () => {
 		// A new time restarts the screen on show, and the ring with it.
 		waitSeconds(10);
 		tournament = expectOk(setScreenSeconds(tournament, '5'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		const restartedCountdownRing = screen.getByTestId('countdown ring');
 		expect(restartedCountdownRing).not.toBe(secondCountdownRing);
 		expect(restartedCountdownRing).toHaveStyle({ '--countdown-duration': '5s' });
 	});
 	it('shows the same screen with the same time left when the TV is reloaded mid-cycle', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
-		saveTournament(store, playIntoLosersBracket());
+		const session = showDisplay();
+		saveTournament(session, playIntoLosersBracket());
 		waitSeconds(30);
 		expect(readHeading()).toBe('Losers Bracket');
 
@@ -550,20 +551,20 @@ describe('the TV cycle', () => {
 describe('a Held screen', () => {
 	it('holds the chosen screen with no countdown ring, then on Auto keeps it for a fresh screen time before moving on', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
+		const session = showDisplay();
 		let tournament = playIntoLosersBracket();
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		waitSeconds(10);
 
 		tournament = expectOk(chooseTvScreen(tournament, 'losersBracket'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('Losers Bracket');
 		expect(screen.queryByTestId('countdown ring')).not.toBeInTheDocument();
 		waitSeconds(21);
 		expect(readHeading()).toBe('Losers Bracket');
 
 		tournament = expectOk(chooseTvScreen(tournament, 'auto'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('Losers Bracket');
 		expect(screen.getByTestId('countdown ring')).toBeInTheDocument();
 		waitSeconds(19);
@@ -574,7 +575,7 @@ describe('a Held screen', () => {
 
 	it('stays held through the final’s result when the finished Tournament has it, and Auto then cycles on to the champion', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
+		const session = showDisplay();
 		const drawn = setUpDraw(['Dave K.', 'Big Dave'], { boards: 1 });
 		const started = expectOk(start(drawn));
 		let tournament = expectOk(chooseTvScreen(started, 'winnersBracket'));
@@ -582,13 +583,13 @@ describe('a Held screen', () => {
 		const champion = final.players[0];
 
 		tournament = expectOk(recordWinner(tournament, final.match, champion.id, 'leaving'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('Winners Bracket');
 		waitSeconds(60);
 		expect(readHeading()).toBe('Winners Bracket');
 
 		tournament = expectOk(chooseTvScreen(tournament, 'auto'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		waitSeconds(19);
 		expect(readHeading()).toBe('Winners Bracket');
 		waitSeconds(1);
@@ -596,10 +597,10 @@ describe('a Held screen', () => {
 	});
 
 	it('is still held when the TV is reloaded', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		const playing = playIntoLosersBracket();
 		const holding = expectOk(chooseTvScreen(playing, 'losersBracket'));
-		saveTournament(store, holding);
+		saveTournament(session, holding);
 
 		cleanup();
 		showDisplay();
@@ -612,14 +613,14 @@ describe('a Held screen', () => {
 describe('the champion screen', () => {
 	it('shows the champion once the final has a winner, under the title and the night’s date, then cycles it with the finished bracket', () => {
 		vi.useFakeTimers({ now: monday });
-		const store = showDisplay();
+		const session = showDisplay();
 		const drawn = setUpDraw(['Dave K.', 'Big Dave'], { boards: 1 });
 		let tournament = expectOk(start(drawn));
 		const [final] = getMatchesOnBoards(tournament);
 		const champion = final.players[0];
 
 		tournament = expectOk(recordWinner(tournament, final.match, champion.id, 'leaving'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		// With no Losers Bracket played, the night has one champion.
 		expect(readHeading()).toBe('Tonight’s Champion');
@@ -643,10 +644,10 @@ describe('the champion screen', () => {
 describe('the Losers Bracket', () => {
 	it('joins the TV cycle once drawn, after the Winners Bracket, a Match waiting for a Board showing no Board', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
+		const session = showDisplay();
 		const tournament = playIntoLosersBracket();
 		const [waiting] = getWaitingForBoard(tournament);
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		expect(readHeading()).toBe('Winners Bracket');
 		waitSeconds(20);
@@ -664,7 +665,7 @@ describe('the Losers Bracket', () => {
 	});
 
 	it('names the Bye Player a Held Place is held for, faded with a question mark, until their first Match is decided', () => {
-		const store = showDisplay();
+		const session = showDisplay();
 		/*
 		 * Cat, a Bye Player, waits for Ann; Bob and Eve lost and stay, and the
 		 * Losers Draw holds Cat a place.
@@ -672,7 +673,7 @@ describe('the Losers Bracket', () => {
 		const heldPlace = setUpHeldPlace(['staying', 'staying']);
 		const { ann, cat } = heldPlace;
 		let tournament = expectOk(chooseTvScreen(heldPlace.tournament, 'losersBracket'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('Losers Bracket');
 
 		const heldName = screen.getByText(`${cat.name}?`);
@@ -686,7 +687,7 @@ describe('the Losers Bracket', () => {
 		// Cat loses to Ann and stays, so the Held Place is Cat's.
 		const annAndCat = findMatchOf(tournament, cat);
 		tournament = expectOk(recordWinner(tournament, annAndCat.match, ann.id, 'staying'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 
 		const [leftRoundOne] = screen.getAllByRole('list', { name: 'Round 1' });
 		expect(leftRoundOne).toHaveTextContent(cat.name);
@@ -695,7 +696,7 @@ describe('the Losers Bracket', () => {
 
 	it('shows a finished bracket’s champion while the other plays on, then names both champions', () => {
 		vi.useFakeTimers();
-		const store = showDisplay();
+		const session = showDisplay();
 		// 4 Players: both first-Round losers stay, and meet in the Losers Bracket.
 		const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann'], { boards: 2 });
 		const started = expectOk(start(drawn));
@@ -708,7 +709,7 @@ describe('the Losers Bracket', () => {
 		const [losersChampion] = losersFinal.players as [Player, Player];
 
 		tournament = expectOk(recordWinner(tournament, winnersFinal.match, winnersChampion.id));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('Winners Bracket');
 		expect(screen.getByText(`Champion: ${winnersChampion.name}`)).toBeInTheDocument();
 		waitSeconds(20);
@@ -716,7 +717,7 @@ describe('the Losers Bracket', () => {
 		expect(screen.queryByText(/Champion/)).not.toBeInTheDocument();
 
 		tournament = expectOk(recordWinner(tournament, losersFinal.match, losersChampion.id));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(readHeading()).toBe('Tonight’s Champions');
 		const winnersLine = screen.getByText('Winners Bracket').parentElement;
 		const losersLine = screen.getByText('Losers Bracket').parentElement;
@@ -733,17 +734,19 @@ describe('the Losers Bracket', () => {
 });
 
 /*
- * The display route, against the real storage adapter, opened on the Tournament given, if any.
- * Saving to the store stands in for the Organizer. Fun Facts are chosen by a seeded random source.
+ * The display route, against the real storage adapter, opened on the Tournament given, if any, and
+ * an Organizer's session over the same store, which stands in for the Organizer's window. Fun Facts
+ * are chosen by a seeded random source.
  */
-const showDisplay = (saved?: Tournament): Store<Tournament> => {
+const showDisplay = (saved?: Tournament): OrganizerSession => {
 	const store = createLocalStorageStore<Tournament>(key, tournamentVersion);
+	const session = createOrganizerSession({ store, now: Date.now, random: Math.random });
 	if (saved) {
-		saveTournament(store, saved);
+		saveTournament(session, saved);
 	}
 	const random = createSeededRandom(1);
 	render(<Display store={store} heartbeatStore={createHeartbeatStore()} random={random} />);
-	return store;
+	return session;
 };
 
 // A store of the TV's heartbeat, reading and saving what every other such store in the test does.
@@ -813,8 +816,8 @@ const findCardOf = (roundName: string, playerName: string) =>
 	listRoundCards(roundName).find((card) => card.textContent!.includes(playerName));
 
 // Saves the Tournament a command made, as saveTournament does.
-const saveOutcome = (store: Store<Tournament>, outcome: Result<Tournament>) => {
-	saveTournament(store, expectOk(outcome));
+const saveOutcome = (session: OrganizerSession, outcome: Result<Tournament>) => {
+	saveTournament(session, expectOk(outcome));
 };
 
 // The list of House Rules the TV shows, to look inside.

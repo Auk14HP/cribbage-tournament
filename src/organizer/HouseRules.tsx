@@ -11,6 +11,7 @@ import {
 	makeDraw,
 	showAllHouseRules,
 	showNextHouseRule,
+	type Random,
 	type Tournament,
 } from '../tournament';
 import { button, panel, primaryButton, windowFilling } from './classes';
@@ -83,7 +84,16 @@ const HouseRuleCard = ({
 	);
 };
 
-export const HouseRules = ({ tournament, apply }: { tournament: Tournament; apply: Apply }) => {
+export const HouseRules = ({
+	tournament,
+	apply,
+	random,
+}: {
+	tournament: Tournament;
+	apply: Apply;
+	// The random source the Draw shuffles with.
+	random: Random;
+}) => {
 	const [refusal, setRefusal] = useState('');
 	const drawDialog = useRef<HTMLDialogElement>(null);
 	const shownRuleCount = tournament.shownHouseRuleCount;
@@ -182,7 +192,7 @@ export const HouseRules = ({ tournament, apply }: { tournament: Tournament; appl
 						ref={drawDialog}
 						message="Make the Draw? Registration will close: no Player can be added, renamed or removed afterwards."
 						confirmLabel="Make the Draw"
-						onConfirm={() => applyHere(makeDraw(tournament, Math.random))}
+						onConfirm={() => applyHere(makeDraw(tournament, random))}
 					/>
 					<Refusal reason={refusal} />
 					<button

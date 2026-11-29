@@ -20,6 +20,17 @@ const seedDraw = async (context: BrowserContext, seed: number) => {
 };
 
 /*
+ * Seeds every window's random source: the app shuffles the Draw and picks the TV's Fun Facts with
+ * a seeded random source when the page finds `cribbageSeed` set before it loads (`src/main.tsx`).
+ * Set in each window the context opens, a TV opened from the Open TV display link included.
+ */
+const seedRandom = async (context: BrowserContext, seed: number) => {
+	await context.addInitScript((initialSeed) => {
+		Object.assign(globalThis, { cribbageSeed: initialSeed });
+	}, seed);
+};
+
+/*
  * Moves every window's calendar to the same day of the month in November, or its last, the 30th,
  * from the 31st: November has no TV Theme of its own, so the TV draws in Classic unless a test
  * picks another TV Theme, in whatever month the tests run. Every window moves back by the same
@@ -59,15 +70,16 @@ const setCalendarToNovember = async (context: BrowserContext) => {
 };
 
 /*
- * Playwright's test, with every browser context's Draw seeded, so no test depends on a random Draw,
- * and its calendar in November, so no test depends on the month's TV Theme. A test that wants
- * another Draw sets its own seed: `test.use({ drawSeed: 7 })`.
+ * Playwright's test, with every browser context's random source seeded, so no test depends on a
+ * random Draw or Fun Fact, and its calendar in November, so no test depends on the month's TV
+ * Theme. A test that wants another Draw sets its own seed: `test.use({ seed: 7 })`.
  */
-export const test = base.extend<{ drawSeed: number }>({
-	drawSeed: [1, { option: true }],
+export const test = base.extend<{ seed: number }>({
+	seed: [1, { option: true }],
 	// runTest is Playwright's `use`: it runs the test with this context.
-	context: async ({ context, drawSeed }, runTest) => {
-		await seedDraw(context, drawSeed);
+	context: async ({ context, seed }, runTest) => {
+		await seedDraw(context, seed);
+		await seedRandom(context, seed);
 		await setCalendarToNovember(context);
 		await runTest(context);
 	},

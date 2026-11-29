@@ -13,7 +13,8 @@ import {
 	setUpDraw,
 	waitSeconds,
 } from '../screenTestHelpers';
-import { createLocalStorageStore, type Store } from '../storage';
+import { createLocalStorageStore } from '../storage';
+import { createOrganizerSession, type OrganizerSession } from './organizerSession';
 import {
 	chooseTvScreen,
 	getChampions,
@@ -30,13 +31,13 @@ import {
 	type Tournament,
 } from '../tournament';
 import {
-	createSeededRandom,
 	expectOk,
 	hasBothPlayersKnown,
 	playDrawStaying,
 	recordWin as recordWinOn,
 	registerPlayers,
 } from '../tournament/testSetup';
+import { createSeededRandom } from '../seededRandom';
 import { themeChoiceVersion, type ThemeChoice } from './themes';
 import { tvHeartbeatVersion, type TvHeartbeat } from '../tvHeartbeat';
 
@@ -100,7 +101,7 @@ afterEach(() => {
 type User = ReturnType<typeof userEvent.setup>;
 
 const showOrganizer = () => {
-	showOrganizerWithStore();
+	showOrganizerWithSession();
 	return userEvent.setup();
 };
 
@@ -223,21 +224,6 @@ const readRoundName = (tile: HTMLElement) =>
 const listBoardNumbers = (tiles: HTMLElement[]) =>
 	tiles.map((tile) => Number(tile.textContent!.match(/^Board (\d+)/)![1]));
 
-// Whether a Match tile is a Bye Player waiting for a first-Round Match's winner.
-const isWaitingForWinner = (tile: HTMLElement) => tile.textContent!.includes(' vs Winner of ');
-
-// The tile of the Bye Player waiting for a winner.
-const findTileAwaitingWinner = () => listMatchTiles().find(isWaitingForWinner)!;
-
-// The tile of the one Match with both Players known, in a Draw of 3 Players.
-const findPlayingTile = () => listMatchTiles().find((tile) => !isWaitingForWinner(tile))!;
-
-// The name of the Bye Player waiting for a winner.
-const readByePlayerName = () =>
-	findTileAwaitingWinner().textContent!.match(
-		new RegExp(`^Board \\d+(?:${roundName})(.+) vs Winner of`),
-	)![1];
-
 // The names on a Match tile's buttons: in Swap mode, its Players known.
 const listButtonNames = (tile: HTMLElement) =>
 	within(tile)
@@ -251,9 +237,12 @@ const listWinnerNames = (tile: HTMLElement) =>
 // What each Match tile reads, in the order shown.
 const listMatchTileTexts = () => listMatchTiles().map((tile) => tile.textContent);
 
-// The tile of the Match on a Board that a Player is in.
+/*
+ * The tile of the Match on a Board that a Player is in. Once the Match is played, its Forfeit
+ * dialog names the Player too, so the tile may name them more than once.
+ */
 const findTileOf = (name: string) =>
-	listMatchTiles().find((tile) => within(tile).queryByText(name) !== null)!;
+	listMatchTiles().find((tile) => within(tile).queryAllByText(name).length > 0)!;
 
 // Taps a Player's name in Swap mode.
 const tapPlayer = (user: User, name: string) => clickButton(user, name);
@@ -272,6 +261,15 @@ const querySwapBanner = () => screen.queryByRole('region', { name: 'Swap mode' }
 
 const recordWin = (user: User, tile: HTMLElement, winner: string) =>
 	user.click(within(tile).getByRole('button', { name: winner }));
+
+/*
+ * Makes the Draw for 3 Players on 2 Boards, the session's seeded random seating Sue against Dave K.
+ * on Board 1 in the first Round, and Big Dave, the Bye Player, at Board 2 in the Final to wait for
+ * its winner.
+ */
+const drawThreePlayersOnTwoBoards = async (user: User) => {
+	await makeTheDraw(user, ['Dave K.', 'Big Dave', 'Sue'], '2');
+};
 
 /*
  * Makes the Draw for 8 Players on 4 Boards: four first-Round Matches, each on a Board. Once they
@@ -777,12 +775,10 @@ describe('the organizer route', () => {
 		 * 3 Players: one first-Round Match, and the Bye Player sits at a Board of their
 		 * own to wait for its winner.
 		 */
-		expect(listMatchTiles()).toHaveLength(2);
-		expect(findTileAwaitingWinner()).toHaveTextContent(/^Board \d+.+ vs Winner of .+ \/ .+$/);
-		const byePlayerName = readByePlayerName();
-		for (const name of ['Dave K.', 'Big Dave', 'Sue'].filter((n) => n !== byePlayerName)) {
-			expect(findPlayingTile()).toHaveTextContent(name);
-		}
+		expect(listMatchTileTexts()).toEqual([
+			'Board 1Round 1Sue vs Dave K.',
+			'Board 2FinalBig Dave vs Winner of Sue / Dave K.',
+		]);
 
 		await clickButton(user, 'Start');
 
@@ -918,49 +914,34 @@ describe('the organizer route', () => {
 
 	it('records each Match’s winner with one tap, through to the champion', async () => {
 		const user = showOrganizer();
-		await makeTheDraw(user, ['Dave K.', 'Big Dave', 'Sue'], '2');
-		const byePlayerName = readByePlayerName();
+		await drawThreePlayersOnTwoBoards(user);
 		// Before Start, no winner can be recorded.
-		const drawnTile = findPlayingTile();
-		expect(within(drawnTile).queryAllByRole('button')).toEqual([]);
+		expect(within(findTileOf('Sue')).queryAllByRole('button')).toEqual([]);
 		await clickButton(user, 'Start');
 
-		// Board 2's Bye Player waits for Board 1's winner, so only Board 1 can be won yet.
-		const playingTile = findPlayingTile();
-		const waitingTile = findTileAwaitingWinner();
-		expect(within(waitingTile).queryAllByRole('button')).toEqual([]);
-		const [winner, loser] = within(playingTile)
-			.getAllByRole('button')
-			.map((b) => b.textContent!);
-		await recordWin(user, playingTile, winner);
+		// Big Dave waits at Board 2 for Board 1's winner, so only Board 1 can be won yet.
+		const playingTile = findTileOf('Sue');
+		expect(within(findTileOf('Big Dave')).queryAllByRole('button')).toEqual([]);
+		expect(listWinnerNames(playingTile)).toEqual(['Sue', 'Dave K.']);
+		await recordWin(user, playingTile, 'Sue');
 		await answerDialog(user, 'Leaving');
 
-		// The winner joins the Bye Player at Board 2, and Board 1 frees.
-		const matches = listMatchTiles();
-		expect(matches).toHaveLength(1);
-		const [final] = matches;
+		// Sue joins Big Dave at Board 2, and Board 1 frees.
+		expect(listMatchTiles()).toHaveLength(1);
+		const [final] = listMatchTiles();
+		expect(listWinnerNames(final)).toEqual(['Sue', 'Big Dave']);
 		expect(final).toHaveTextContent(/^Board 2/);
-		expect(final).toHaveTextContent(winner);
-		expect(final).not.toHaveTextContent(loser);
-		await recordWin(user, final, byePlayerName);
+		await recordWin(user, final, 'Big Dave');
 
 		expect(screen.queryByRole('region', { name: 'Matches' })).not.toBeInTheDocument();
-		expect(listChampionCards()).toEqual([
-			`WChampion${byePlayerName}beat ${winner} in the Final`,
-		]);
+		expect(listChampionCards()).toEqual(['WChampionBig Davebeat Sue in the Final']);
 	});
 
 	it('shows the champion on a card naming whom they beat in the Final, gone again once the Final is undone', async () => {
 		const user = showOrganizer();
-		await makeTheDraw(user, ['Dave K.', 'Big Dave', 'Sue'], '2');
+		await drawThreePlayersOnTwoBoards(user);
 		await clickButton(user, 'Start');
-		/*
-		 * 3 Players: two play on Board 1, and the Bye Player waits at Board 2 in
-		 * the Final for its winner.
-		 */
-		const byePlayerName = readByePlayerName();
-		const [winner] = listWinnerNames(findPlayingTile());
-		await recordWin(user, findPlayingTile(), winner);
+		await recordWin(user, findTileOf('Sue'), 'Sue');
 		await answerDialog(user, 'Leaving');
 		expect(listChampionCards()).toEqual([]);
 
@@ -969,23 +950,22 @@ describe('the organizer route', () => {
 		 * whether they are staying.
 		 */
 		const [final] = listMatchTiles();
-		await recordWin(user, final, winner);
+		await recordWin(user, final, 'Sue');
 
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Tournament finished');
-		expect(listChampionCards()).toEqual([
-			`WChampion${winner}beat ${byePlayerName} in the Final`,
-		]);
+		expect(listChampionCards()).toEqual(['WChampionSuebeat Big Dave in the Final']);
 
 		await clickButton(user, 'Undo');
 
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Now playing');
 		expect(listChampionCards()).toEqual([]);
-		expect(listWinnerNames(findPlayingTile()).sort()).toEqual([winner, byePlayerName].sort());
+		const reopenedFinal = findTileOf('Big Dave');
+		expect(listWinnerNames(reopenedFinal)).toEqual(['Sue', 'Big Dave']);
 	});
 
 	it('shows each bracket’s champion on a card, the Winners Bracket’s first, saying when the Final was a Forfeit', () => {
 		const { tournament, finals } = playToTheEndForfeitingLosersBracket(playIntoLosersBracket());
-		showOrganizerWithStore(tournament);
+		showOrganizerWithSession(tournament);
 
 		const [winnersChampion, runnerUp] = finals.winners;
 		const [losersChampion, leaver] = finals.losers;
@@ -997,7 +977,7 @@ describe('the organizer route', () => {
 
 	it('shows the Losers Bracket champion’s card below the Matches while the Winners Bracket is still played', () => {
 		const intoLosersBracket = playIntoLosersBracket();
-		showOrganizerWithStore(playLosersBracketToItsChampion(intoLosersBracket));
+		showOrganizerWithSession(playLosersBracketToItsChampion(intoLosersBracket));
 
 		expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Now playing');
 		expect(listChampionCards()).toEqual([
@@ -1011,15 +991,10 @@ describe('the organizer route', () => {
 
 	it('records a Forfeit once the Organizer says who is forfeiting, and their opponent wins', async () => {
 		const user = showOrganizer();
-		await makeTheDraw(user, ['Dave K.', 'Big Dave', 'Sue'], '2');
+		await drawThreePlayersOnTwoBoards(user);
 		await clickButton(user, 'Start');
-		// 3 Players: two play on Board 1, and the Bye Player waits at Board 2 for its winner.
-		const playing = findPlayingTile();
-		const waiting = findTileAwaitingWinner();
-		const [stays, leaves] = listWinnerNames(playing);
-		const bye = ['Dave K.', 'Big Dave', 'Sue'].find(
-			(name) => name !== stays && name !== leaves,
-		)!;
+		const playing = findTileOf('Sue');
+		const waiting = findTileOf('Big Dave');
 		expect(within(waiting).queryByRole('button', { name: 'Forfeit' })).not.toBeInTheDocument();
 
 		await user.click(within(playing).getByRole('button', { name: 'Forfeit' }));
@@ -1030,23 +1005,22 @@ describe('the organizer route', () => {
 		expect(listMatchTiles()).toHaveLength(2);
 
 		await user.click(within(playing).getByRole('button', { name: 'Forfeit' }));
-		await answerDialog(user, leaves);
+		await answerDialog(user, 'Dave K.');
 		await answerDialog(user, 'Leaving');
 
 		const [final] = listMatchTiles();
 		expect(listMatchTiles()).toHaveLength(1);
-		expect(listWinnerNames(final).sort()).toEqual([stays, bye].sort());
+		expect(listWinnerNames(final)).toEqual(['Sue', 'Big Dave']);
 		expect(listResults()).toEqual([
-			`Winners Bracket · Round 1Board 1: ${leaves} forfeited to ${stays}Undo`,
+			'Winners Bracket · Round 1Board 1: Dave K. forfeited to SueUndo',
 		]);
 	});
 
 	it('asks whether a Player losing their first Match is staying for the Losers Bracket, recording nothing on Cancel', async () => {
 		const user = showOrganizer();
-		await makeTheDraw(user, ['Dave K.', 'Big Dave', 'Sue'], '2');
+		await drawThreePlayersOnTwoBoards(user);
 		await clickButton(user, 'Start');
-		// 3 Players: two play on Board 1, and the Bye Player waits at Board 2 for its winner.
-		const playing = findPlayingTile();
+		const playing = findTileOf('Sue');
 		const [winner, loser] = listWinnerNames(playing);
 
 		await recordWin(user, playing, winner);
@@ -1129,18 +1103,13 @@ describe('the organizer route', () => {
 
 	it('names every Round a bracket’s panel holds, and each Match’s Round only then', async () => {
 		const user = showOrganizer();
-		/*
-		 * 3 Players on 2 Boards: a first-Round Match, and the Bye Player waiting at
-		 * the Final for its winner.
-		 */
-		await makeTheDraw(user, ['Dave K.', 'Big Dave', 'Sue'], '2');
+		await drawThreePlayersOnTwoBoards(user);
 
 		expect(readBracketPanel('Winners Bracket').summary).toBe('Round 1 and Final · 2 Boards');
 		expect(listMatchTiles().map(readRoundName)).toEqual(['Round 1', 'Final']);
 
 		await clickButton(user, 'Start');
-		const [winner] = listWinnerNames(findPlayingTile());
-		await recordWin(user, findPlayingTile(), winner);
+		await recordWin(user, findTileOf('Sue'), 'Sue');
 		await answerDialog(user, 'Leaving');
 
 		expect(readBracketPanel('Winners Bracket').summary).toBe('Final · 1 Board');
@@ -1237,29 +1206,23 @@ describe('the organizer route', () => {
 
 	it('undoes a result, re-opening the Match so the other Player can be recorded as its winner', async () => {
 		const user = showOrganizer();
-		await makeTheDraw(user, ['Dave K.', 'Big Dave', 'Sue'], '2');
+		await drawThreePlayersOnTwoBoards(user);
 		await clickButton(user, 'Start');
-		const playing = findPlayingTile();
-		const [winner, loser] = listWinnerNames(playing);
-		await recordWin(user, playing, winner);
+		await recordWin(user, findTileOf('Sue'), 'Sue');
 		await answerDialog(user, 'Leaving');
 		expect(listMatchTiles()).toHaveLength(1);
-		expect(listResults()).toEqual([
-			`Winners Bracket · Round 1Board 1: ${winner} beat ${loser}Undo`,
-		]);
+		expect(listResults()).toEqual(['Winners Bracket · Round 1Board 1: Sue beat Dave K.Undo']);
 
 		await clickButton(user, 'Undo');
 
 		expect(listMatchTiles()).toHaveLength(2);
-		const reopened = findPlayingTile();
+		const reopened = findTileOf('Dave K.');
 		expect(reopened).toHaveTextContent(/^Board 1/);
-		expect(listWinnerNames(reopened)).toEqual([winner, loser]);
+		expect(listWinnerNames(reopened)).toEqual(['Sue', 'Dave K.']);
 		expect(screen.queryByRole('list', { name: 'Results' })).not.toBeInTheDocument();
-		await recordWin(user, reopened, loser);
+		await recordWin(user, reopened, 'Dave K.');
 		await answerDialog(user, 'Leaving');
-		expect(listResults()).toEqual([
-			`Winners Bracket · Round 1Board 1: ${loser} beat ${winner}Undo`,
-		]);
+		expect(listResults()).toEqual(['Winners Bracket · Round 1Board 1: Dave K. beat SueUndo']);
 	});
 
 	it('sets how long the TV shows each screen, from 20 seconds, once it has screens to cycle', async () => {
@@ -1453,13 +1416,13 @@ describe('the organizer route', () => {
 
 	it('saves the TV Theme picked on the Tournament, leaving the screen’s Theme as it was, until Start a new Tournament drops it', async () => {
 		vi.setSystemTime(decemberNight);
-		const store = showOrganizerWithStore(registerPlayers('Dave K.', 'Big Dave'));
+		const session = showOrganizerWithSession(registerPlayers('Dave K.', 'Big Dave'));
 		const user = userEvent.setup();
 
 		await chooseTvTheme(user, 'Classic');
 
 		expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-		expect(store.load()?.tvTheme).toBe('classic');
+		expect(session.store.load()?.tvTheme).toBe('classic');
 		expect(readScreenTheme()).toBe('light');
 		await openThemeMenu(user);
 		expect(listThemeChoices('TV')).toEqual([
@@ -1474,7 +1437,7 @@ describe('the organizer route', () => {
 
 		await clickButton(user, 'Start a new Tournament');
 		await answerDialog(user, 'Start a new Tournament');
-		expect(store.load()?.tvTheme).toBeUndefined();
+		expect(session.store.load()?.tvTheme).toBeUndefined();
 		await openThemeMenu(user);
 		expect(screen.getByRole('menuitemradio', { name: 'Christmas Dec' })).toBeChecked();
 	});
@@ -1490,7 +1453,7 @@ describe('the organizer route', () => {
 
 	it('moves through both sections of the theme menu by keyboard, and picks a TV Theme with Enter', async () => {
 		vi.setSystemTime(decemberNight);
-		const store = showOrganizerWithStore();
+		const session = showOrganizerWithSession();
 		const user = userEvent.setup();
 		const themeButton = screen.getByRole('button', { name: 'Theme' });
 		themeButton.focus();
@@ -1503,7 +1466,7 @@ describe('the organizer route', () => {
 		expect(screen.getByRole('menuitemradio', { name: 'Same as laptop' })).toHaveFocus();
 		await user.keyboard('{ArrowUp}{ArrowUp}{Enter}');
 
-		expect(store.load()?.tvTheme).toBe('classic');
+		expect(session.store.load()?.tvTheme).toBe('classic');
 		expect(themeButton).toHaveFocus();
 		expect(readScreenTheme()).toBe('light');
 	});
@@ -1526,27 +1489,27 @@ describe('the organizer route', () => {
 describe('the TV Display panel', () => {
 	it('shows a thumbnail of the screen the TV shows, named, on every phase', () => {
 		vi.useFakeTimers();
-		const store = showOrganizerWithStore();
+		const session = showOrganizerWithSession();
 		const registered = registerPlayers('Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev');
-		saveTournament(store, registered);
+		saveTournament(session, registered);
 		expect(readThumbnailName()).toBe('The TV showing Tonight’s Players');
 		expect(listThumbnailPlayers()).toEqual(['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev']);
 
 		const withBoards = expectOk(setBoardCountOn(registered, '3'));
 		const onHouseRules = expectOk(showHouseRulesOn(withBoards));
-		saveTournament(store, onHouseRules);
+		saveTournament(session, onHouseRules);
 		expect(readThumbnailName()).toBe('The TV showing House Rules');
 		expect(readThumbnailHeading()).toBe('House Rules');
 
 		const seededRandom = createSeededRandom(1);
 		const drawn = expectOk(makeDraw(onHouseRules, seededRandom));
-		saveTournament(store, drawn);
+		saveTournament(session, drawn);
 		expect(readThumbnailName()).toBe('The TV showing Tonight’s Draw');
 		expect(readThumbnailHeading()).toBe('Tonight’s Draw');
 
 		const started = expectOk(start(drawn));
 		const intoLosersBracket = playDrawStaying(started);
-		saveTournament(store, intoLosersBracket);
+		saveTournament(session, intoLosersBracket);
 		expect(readThumbnailName()).toBe('The TV showing Winners Bracket');
 		expect(readThumbnailHeading()).toBe('Winners Bracket');
 		waitSeconds(19);
@@ -1555,25 +1518,25 @@ describe('the TV Display panel', () => {
 		expect(readThumbnailName()).toBe('The TV showing Losers Bracket');
 		expect(readThumbnailHeading()).toBe('Losers Bracket');
 
-		saveTournament(store, playToTheEnd(intoLosersBracket));
+		saveTournament(session, playToTheEnd(intoLosersBracket));
 		expect(readThumbnailName()).toBe('The TV showing Champion');
 		expect(readThumbnailHeading()).toBe('Tonight’s Champions');
 	});
 
 	it('shows a countdown strip that starts again with each screen, and none with nothing to count down to', () => {
 		vi.useFakeTimers();
-		const store = showOrganizerWithStore();
+		const session = showOrganizerWithSession();
 		expect(screen.queryByTestId('countdown strip')).not.toBeInTheDocument();
 		const drawn = setUpDraw(['Dave K.', 'Big Dave'], { boards: 1 });
-		saveTournament(store, drawn);
+		saveTournament(session, drawn);
 		expect(screen.queryByTestId('countdown strip')).not.toBeInTheDocument();
 		// Only the Winners Bracket to show: one screen, so nothing to count down to.
 		const startedWithOneScreen = expectOk(start(drawn));
-		saveTournament(store, startedWithOneScreen);
+		saveTournament(session, startedWithOneScreen);
 		expect(screen.queryByTestId('countdown strip')).not.toBeInTheDocument();
 
 		let tournament = playIntoLosersBracket();
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		const firstCountdownStrip = screen.getByTestId('countdown strip');
 		expect(firstCountdownStrip).toHaveAttribute('aria-hidden', 'true');
 		expect(firstCountdownStrip).toHaveStyle({ '--countdown-duration': '20s' });
@@ -1585,13 +1548,13 @@ describe('the TV Display panel', () => {
 		expect(secondCountdownStrip).toHaveStyle({ '--countdown-elapsed': '0s' });
 
 		tournament = expectOk(chooseTvScreen(tournament, 'losersBracket'));
-		saveTournament(store, tournament);
+		saveTournament(session, tournament);
 		expect(screen.queryByTestId('countdown strip')).not.toBeInTheDocument();
 	});
 
 	it('chooses Auto or a Held screen with the arrow keys, as the TV’s radio buttons', async () => {
-		const store = showOrganizerWithStore();
-		saveTournament(store, playIntoLosersBracket());
+		const session = showOrganizerWithSession();
+		saveTournament(session, playIntoLosersBracket());
 		const user = userEvent.setup();
 
 		await user.click(screen.getByRole('radio', { name: 'Auto' }));
@@ -1599,14 +1562,14 @@ describe('the TV Display panel', () => {
 
 		expect(screen.getByRole('radio', { name: 'Winners Bracket' })).toBeChecked();
 		expect(readThumbnailName()).toBe('The TV showing Winners Bracket');
-		expect(store.load()?.tvChoice).toBe('winnersBracket');
+		expect(session.store.load()?.tvChoice).toBe('winnersBracket');
 	});
 });
 
 describe('whether the TV is open', () => {
 	it('shows TV open while the TV’s heartbeat is recent, and TV closed a few seconds after it stops', () => {
 		vi.useFakeTimers();
-		showOrganizerWithStore();
+		showOrganizerWithSession();
 		expect(readTvBadge()).toBe('TV closed');
 
 		saveHeartbeatFromTv();
@@ -1624,14 +1587,14 @@ describe('whether the TV is open', () => {
 		vi.useFakeTimers();
 		saveHeartbeatFromTv();
 
-		showOrganizerWithStore();
+		showOrganizerWithSession();
 
 		expect(readTvBadge()).toBe('TV open');
 	});
 
 	it('leaves the TV open when the Organizer starts a new Tournament', async () => {
 		const user = userEvent.setup();
-		showOrganizerWithStore(registerPlayers('Dave K.', 'Big Dave'));
+		showOrganizerWithSession(registerPlayers('Dave K.', 'Big Dave'));
 		saveHeartbeatFromTv();
 		const savedHeartbeat = localStorage.getItem(heartbeatKey);
 
@@ -1646,14 +1609,14 @@ describe('whether the TV is open', () => {
 
 describe('looking at the brackets on the laptop', () => {
 	it('opens on the bracket the TV shows, from the link, leaving the TV on Auto', async () => {
-		const store = showOrganizerWithStore(playIntoLosersBracket());
+		const session = showOrganizerWithSession(playIntoLosersBracket());
 		const user = userEvent.setup();
 
 		await clickButton(user, 'Look at the brackets here');
 
 		expect(readSelectedBracketTab()).toBe('Winners Bracket');
 		expect(readPeekedBracketHeading()).toBe('Winners Bracket');
-		expect(store.load()?.tvChoice).toBe('auto');
+		expect(session.store.load()?.tvChoice).toBe('auto');
 		expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
 	});
 
@@ -1682,7 +1645,7 @@ describe('looking at the brackets on the laptop', () => {
 	});
 
 	it('offers nothing to look at before the Draw', () => {
-		showOrganizerWithStore(registerPlayers('Dave K.', 'Big Dave'));
+		showOrganizerWithSession(registerPlayers('Dave K.', 'Big Dave'));
 
 		expect(
 			screen.queryByRole('button', { name: 'Look at the brackets here' }),
@@ -1691,7 +1654,7 @@ describe('looking at the brackets on the laptop', () => {
 	});
 
 	it('closes with its close button, leaving the TV’s choice as it was', async () => {
-		const { store, user } = showOrganizerHoldingLosersBracket();
+		const { session, user } = showOrganizerHoldingLosersBracket();
 
 		await clickButton(user, 'Look at the brackets here');
 		await chooseBracketTab(user, 'Winners Bracket');
@@ -1699,29 +1662,32 @@ describe('looking at the brackets on the laptop', () => {
 		await user.click(peek.getByRole('button', { name: 'Close the brackets' }));
 
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-		expect(store.load()?.tvChoice).toBe('losersBracket');
+		expect(session.store.load()?.tvChoice).toBe('losersBracket');
 		expect(screen.getByRole('radio', { name: 'Losers Bracket' })).toBeChecked();
 		expect(readThumbnailName()).toBe('The TV showing Losers Bracket');
 	});
 });
 
 /*
- * The organizer route, opened on the Tournament given, if any, and the store it saves to, which a
- * test saves to as well, as the Organizer's own steps would.
+ * The organizer route, opened on the Tournament given, if any, and the Organizer's session it
+ * saves through, which a test saves through as well, as the Organizer's own steps would. Its Draw
+ * shuffles with a seeded random source, so a test that makes the Draw knows where each Player sits.
  */
-const showOrganizerWithStore = (saved?: Tournament): Store<Tournament> => {
+const showOrganizerWithSession = (saved?: Tournament): OrganizerSession => {
 	const store = createLocalStorageStore<Tournament>(key, tournamentVersion);
+	const random = createSeededRandom(1);
+	const session = createOrganizerSession({ store, now: Date.now, random });
 	if (saved) {
-		saveTournament(store, saved);
+		saveTournament(session, saved);
 	}
 	render(
 		<Organizer
-			store={store}
+			session={session}
 			themeStore={createLocalStorageStore<ThemeChoice>(themeKey, themeChoiceVersion)}
 			heartbeatStore={createHeartbeatStore()}
 		/>,
 	);
-	return store;
+	return session;
 };
 
 // A store of the TV's heartbeat, reading and saving what every other such store in the test does.
@@ -1745,7 +1711,7 @@ const readTvBadge = () => readTextAloud(screen.getByRole('status', { name: 'TV' 
 
 // The organizer route once the Losers Bracket is drawn, when the TV has two screens to cycle.
 const showOrganizerCyclingScreens = () => {
-	showOrganizerWithStore(playIntoLosersBracket());
+	showOrganizerWithSession(playIntoLosersBracket());
 	return userEvent.setup();
 };
 
@@ -1754,8 +1720,9 @@ const showOrganizerCyclingScreens = () => {
  * leaving: the Tournament finished.
  */
 const winTheFinal = async (user: User) => {
-	const [champion] = listWinnerNames(findPlayingTile());
-	await recordWin(user, findPlayingTile(), champion);
+	const [final] = listMatchTiles();
+	const [champion] = listWinnerNames(final);
+	await recordWin(user, final, champion);
 	await answerDialog(user, 'Leaving');
 };
 
@@ -1789,14 +1756,14 @@ const listThumbnailPlayers = () => {
 };
 
 /*
- * The organizer route once the Losers Bracket is drawn, with the TV held on it, and the store it
- * saves to, so a test can check the TV's choice is still saved.
+ * The organizer route once the Losers Bracket is drawn, with the TV held on it, and the Organizer's
+ * session it saves through, so a test can check the TV's choice is still saved.
  */
 const showOrganizerHoldingLosersBracket = () => {
 	const intoLosersBracket = playIntoLosersBracket();
 	const holdingLosersBracket = expectOk(chooseTvScreen(intoLosersBracket, 'losersBracket'));
-	const store = showOrganizerWithStore(holdingLosersBracket);
-	return { store, user: userEvent.setup() };
+	const session = showOrganizerWithSession(holdingLosersBracket);
+	return { session, user: userEvent.setup() };
 };
 
 // The dialog showing the TV's brackets on the laptop.

@@ -1,22 +1,10 @@
 // Helpers shared by the routes' tests.
 import { act, screen, within } from '@testing-library/react';
 import { vi } from 'vitest';
-import type { Store } from './storage';
-import {
-	createTournament,
-	makeDraw,
-	restartTvCycleIfDue,
-	setBoardCount,
-	showHouseRules,
-	start,
-	type Tournament,
-} from './tournament';
-import {
-	createSeededRandom,
-	expectOk,
-	playDrawStaying,
-	registerPlayers,
-} from './tournament/testSetup';
+import type { OrganizerSession } from './organizer/organizerSession';
+import { makeDraw, setBoardCount, showHouseRules, start, type Tournament } from './tournament';
+import { expectOk, playDrawStaying, registerPlayers } from './tournament/testSetup';
+import { createSeededRandom } from './seededRandom';
 
 /*
  * An element's text as a screen reader reads it: without the parts hidden from it,
@@ -64,13 +52,13 @@ export const playIntoLosersBracket = (): Tournament => {
 };
 
 /*
- * Saves the Tournament as the Organizer's window does: Auto's cycle starts again now if the change
- * from the Tournament saved before calls for it.
+ * Saves the Tournament through the Organizer's session, as the Organizer's window does: Auto's
+ * cycle starts again now if the change from the Tournament saved before calls for it.
  */
-export const saveTournament = (store: Store<Tournament>, tournament: Tournament) => {
-	const before = store.load() ?? createTournament();
-	const restarted = restartTvCycleIfDue({ before, after: tournament, now: Date.now() });
-	act(() => store.save(restarted));
+export const saveTournament = (session: OrganizerSession, tournament: Tournament) => {
+	act(() => {
+		session.apply({ ok: true, value: tournament });
+	});
 };
 
 // Moves the fake clock on, as the TV waits between screens.
