@@ -3,26 +3,11 @@ import { test as base, expect, type BrowserContext, type Page } from '@playwrigh
 // Set-up shared by the browser tests and the screenshot script.
 
 /*
- * Makes the same Draw every run: the Organizer's Draw shuffles with Math.random, replaced here by a
- * seeded stand-in (mulberry32), so a layout that once squeezed a column, or a pair of names that
- * once overflowed a card, comes back each time.
- */
-const seedDraw = async (context: BrowserContext, seed: number) => {
-	await context.addInitScript((initialSeed) => {
-		let state = initialSeed;
-		Math.random = () => {
-			state = (state + 0x6d2b79f5) | 0;
-			let t = Math.imul(state ^ (state >>> 15), 1 | state);
-			t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-			return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-		};
-	}, seed);
-};
-
-/*
- * Seeds every window's random source: the app shuffles the Draw and picks the TV's Fun Facts with
- * a seeded random source when the page finds `cribbageSeed` set before it loads (`src/main.tsx`).
- * Set in each window the context opens, a TV opened from the Open TV display link included.
+ * Seeds every window's random source, so each run makes the same Draw and a layout that once
+ * squeezed a column, or a pair of names that once overflowed a card, comes back each time. The app
+ * shuffles the Draw and picks the TV's Fun Facts with a seeded random source when the page finds
+ * `cribbageSeed` set before it loads (`src/main.tsx`). Set in each window the context opens, a TV
+ * opened from the Open TV display link included.
  */
 const seedRandom = async (context: BrowserContext, seed: number) => {
 	await context.addInitScript((initialSeed) => {
@@ -78,7 +63,6 @@ export const test = base.extend<{ seed: number }>({
 	seed: [1, { option: true }],
 	// runTest is Playwright's `use`: it runs the test with this context.
 	context: async ({ context, seed }, runTest) => {
-		await seedDraw(context, seed);
 		await seedRandom(context, seed);
 		await setCalendarToNovember(context);
 		await runTest(context);
