@@ -21,7 +21,7 @@ One night's event: a **Winners Bracket** and an optional **Losers Bracket**, sel
 _Avoid_: Event, night, competition
 
 **House Rules**:
-The **Tournament**'s own rules of play, the same every night, which the **Organizer** announces before the **Draw**.
+The **Tournament**'s own rules of play, the same every night, which the **Organizer** announces before the **Draw** while the TV shows them as a **TV screen** of their own.
 _Avoid_: Rules, announcements, guidelines
 
 **Winners Bracket**:
@@ -107,7 +107,7 @@ _Avoid_: bracket preview, bracket view
 ### The TV
 
 **TV screen**:
-A page the TV shows. Which ones it shows depends on the night's phase.
+A page the TV shows. Which ones it shows depends on the night's phase: before the **Draw**, **Tonight's Players**, then **House Rules**; then **Tonight's Draw** until Start; from Start, the **Winners Bracket** and, once it is drawn, the **Losers Bracket**; once the **Tournament** is finished, the **Champion screen** first, then the brackets.
 _Avoid_: Slide, view
 
 **Tonight's Players**:
