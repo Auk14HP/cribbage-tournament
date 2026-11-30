@@ -13,7 +13,6 @@ import {
 	type WinnerOf,
 } from './index';
 import {
-	createSeededRandom,
 	expectOk,
 	isPlaying,
 	hasBothPlayersKnown,
@@ -21,6 +20,7 @@ import {
 	makeSeededDraw,
 	setUpTournament,
 } from './testSetup';
+import { createSeededRandom } from '../seededRandom';
 import { getPlayerName } from '../wording';
 
 describe('making the Draw', () => {

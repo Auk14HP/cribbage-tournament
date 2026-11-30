@@ -1,25 +1,20 @@
 /*
  * The organizer route: shown on the laptop. Forwards the Organizer's actions to the
- * Tournament core, saves accepted changes through the store, and shows the core's reason
- * when a change is refused.
+ * Tournament core, saves accepted changes through the Organizer's session, and shows the core's
+ * reason when a change is refused.
  */
 import { useLayoutEffect, useRef, useState } from 'react';
 import { makeDisplayPath } from '../routes';
 import type { Store } from '../storage';
 import { findTvThemeToday } from '../display/tvThemeContext';
-import {
-	createTournament,
-	pickTvTheme,
-	restartTvCycleIfDue,
-	type Phase,
-	type Tournament,
-} from '../tournament';
+import { pickTvTheme, type Phase } from '../tournament';
 import { useIsTvOpen, type TvHeartbeat } from '../tvHeartbeat';
 import { useTournament } from '../useTournament';
 import { mainHeaderButton, mainHeaderButtonWeight, quietButtons } from './classes';
-import { ConfirmDialog, type Apply } from './controls';
+import { ConfirmDialog } from './controls';
 import { Draw } from './Draw';
 import { HouseRules } from './HouseRules';
+import type { OrganizerSession } from './organizerSession';
 import { Registration } from './Registration';
 import { StepBar } from './StepBar';
 import { ThemeMenu } from './ThemeMenu';
@@ -35,15 +30,15 @@ const headings: Record<Phase, string> = {
 };
 
 export const Organizer = ({
-	store,
+	session,
 	themeStore,
 	heartbeatStore,
 }: {
-	store: Store<Tournament>;
+	session: OrganizerSession;
 	themeStore: Store<ThemeChoice>;
 	heartbeatStore: Store<TvHeartbeat>;
 }) => {
-	const tournament = useTournament(store);
+	const tournament = useTournament(session.store);
 	const isTvOpen = useIsTvOpen(heartbeatStore);
 	const { choice: themeChoice, theme, laptopTheme } = useTheme(themeStore);
 
@@ -64,24 +59,12 @@ export const Organizer = ({
 	 */
 	const [newTournaments, setNewTournaments] = useState(0);
 
-	const apply: Apply = (outcome) => {
-		if (!outcome.ok) {
-			return outcome.reason;
-		}
-		/*
-		 * Starts Auto's TV cycle again now if the command calls for it, so every window works out
-		 * the same screen. Every save of a Started Tournament goes through here:
-		 * docs/adr/0003-tv-cycle-runs-from-the-clock.md.
-		 */
-		const now = Date.now();
-		store.save(restartTvCycleIfDue({ before: tournament, after: outcome.value, now }));
-		return '';
-	};
+	const { apply } = session;
 
 	const newTournamentDialog = useRef<HTMLDialogElement>(null);
 
 	const startNewTournament = () => {
-		store.save(createTournament());
+		session.startNewTournament();
 		setNewTournaments((count) => count + 1);
 	};
 
@@ -165,7 +148,7 @@ export const Organizer = ({
 				<Registration key={newTournaments} tournament={tournament} apply={apply} />
 			)}
 			{tournament.phase === 'houseRules' && (
-				<HouseRules tournament={tournament} apply={apply} />
+				<HouseRules tournament={tournament} apply={apply} random={session.random} />
 			)}
 			{tournament.phase !== 'registration' && tournament.phase !== 'houseRules' && (
 				<Draw tournament={tournament} apply={apply} />

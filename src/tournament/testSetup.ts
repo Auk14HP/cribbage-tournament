@@ -5,6 +5,7 @@
  */
 import { expect } from 'vitest';
 import type { Result } from '../result';
+import { createSeededRandom } from '../seededRandom';
 import { getPlayerName } from '../wording';
 import {
 	createTournament,
@@ -28,14 +29,6 @@ import {
 	type StayingAnswer,
 	type Tournament,
 } from './index';
-
-// A repeatable stand-in for Math.random (mulberry32): the same seed gives the same numbers.
-export const createSeededRandom = (seed: number) => () => {
-	seed = (seed + 0x6d2b79f5) | 0;
-	let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-	t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-	return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
 
 /*
  * Returns the Tournament a command made, failing the test if the command was refused or left the
@@ -102,7 +95,7 @@ export const setUpTournament = ({ players, boards }: TournamentSize): Tournament
 };
 
 // A Tournament with the named Players registered, in order.
-export const registerPlayers = (...names: string[]): Tournament => {
+export const registerPlayers = (...names: readonly string[]): Tournament => {
 	let tournament = createTournament();
 	for (const name of names) {
 		tournament = expectOk(registerPlayer(tournament, name));
@@ -130,6 +123,18 @@ export const makeSeededDraw = ({
 }: TournamentSetup): Result<Tournament> => {
 	const registered = setUpTournament({ players, boards });
 	return makeDrawAfterHouseRules(registered, createSeededRandom(seed));
+};
+
+/*
+ * A Tournament with the named Players registered, that many Boards set out, and the Draw made,
+ * shuffled by a seeded random source.
+ */
+export const setUpDraw = (names: readonly string[], { boards }: { boards: number }): Tournament => {
+	const registered = registerPlayers(...names);
+	const typed = String(boards);
+	const withBoards = expectOk(setBoardCount(registered, typed));
+	const random = createSeededRandom(1);
+	return expectOk(makeDrawAfterHouseRules(withBoards, random));
 };
 
 // A Tournament that has made its Draw and Started.
@@ -255,4 +260,14 @@ export const findByePlayerStillToPlay = (tournament: Tournament) => {
 	)!;
 	const byePlayer = firstMatch.players.find((p) => isByePlayerIn(tournament, p)) as Player;
 	return { byePlayer, firstMatch };
+};
+
+/*
+ * 6 Players on 3 Boards, Started, the Draw's three Matches played and their losers staying: the
+ * Losers Bracket is one Match on a Board and a Bye Player waiting for one.
+ */
+export const playIntoLosersBracket = (): Tournament => {
+	const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev'], { boards: 3 });
+	const started = expectOk(start(drawn));
+	return playDrawStaying(started);
 };

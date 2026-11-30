@@ -19,7 +19,6 @@ import {
 	type Tournament,
 } from './index';
 import {
-	createSeededRandom,
 	expectOk,
 	makeDrawAfterHouseRules,
 	findMatchOf,
@@ -33,6 +32,7 @@ import {
 	startTournament,
 	type TournamentSetup,
 } from './testSetup';
+import { createSeededRandom } from '../seededRandom';
 
 /*
  * 5 Players on 2 Boards, Started, the Home Board 2 for the Bye Player waiting for the first-Round

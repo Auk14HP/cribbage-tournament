@@ -4,7 +4,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Display } from './display/Display';
 import { Organizer } from './organizer/Organizer';
+import { createOrganizerSession } from './organizer/organizerSession';
 import { findRoute } from './routes';
+import { createSeededRandom } from './seededRandom';
 import { createLocalStorageStore } from './storage';
 import { setUpTestTournament } from './testTournament';
 import { themeChoiceVersion, type ThemeChoice } from './organizer/themes';
@@ -28,6 +30,12 @@ const heartbeatStore = createLocalStorageStore<TvHeartbeat>(
 	'cribbage-tv-heartbeat',
 	tvHeartbeatVersion,
 );
+/*
+ * The random source the Draw and the TV's Fun Facts draw on: seeded, so it gives the same numbers
+ * every time, when `cribbageSeed` is set before the page loads, and Math.random otherwise.
+ */
+const { cribbageSeed } = globalThis as { cribbageSeed?: number };
+const random = cribbageSeed === undefined ? Math.random : createSeededRandom(cribbageSeed);
 const route = findRoute(import.meta.env.BASE_URL, location.pathname);
 
 /*
@@ -41,9 +49,13 @@ if (route === 'organizer') {
 createRoot(document.querySelector('#app')!).render(
 	<StrictMode>
 		{route === 'display' ? (
-			<Display store={store} heartbeatStore={heartbeatStore} random={Math.random} />
+			<Display store={store} heartbeatStore={heartbeatStore} random={random} />
 		) : (
-			<Organizer store={store} themeStore={themeStore} heartbeatStore={heartbeatStore} />
+			<Organizer
+				session={createOrganizerSession({ store, now: Date.now, random })}
+				themeStore={themeStore}
+				heartbeatStore={heartbeatStore}
+			/>
 		)}
 	</StrictMode>,
 );
