@@ -2,7 +2,6 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createSeededRandom } from '../seededRandom';
 import { expectOk, makeDrawAfterHouseRules, registerPlayers } from '../tournament/testSetup';
 import { Draw } from './Draw';
 import {
@@ -191,8 +190,7 @@ describe('the Boards', () => {
 
 		cleanup();
 		const saved = session.store.load()!;
-		const random = createSeededRandom(1);
-		const drawn = expectOk(makeDrawAfterHouseRules(saved, random));
+		const drawn = expectOk(makeDrawAfterHouseRules(saved, session.random));
 		showPanel(Draw, drawn);
 		const sueTile = listMatchTiles().find((tile) => tile.textContent!.includes('Sue'))!;
 		expect(sueTile).toHaveTextContent(/^Board 3/);

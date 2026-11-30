@@ -12,6 +12,7 @@ import { createSeededRandom } from '../seededRandom';
 import { saveTournament } from '../screenTestHelpers';
 import { createLocalStorageStore } from '../storage';
 import {
+	getChampions,
 	getMatchesOnBoards,
 	start,
 	tournamentVersion,
@@ -29,7 +30,7 @@ import { useTournament } from '../useTournament';
 import type { Apply } from './controls';
 import { createOrganizerSession, type OrganizerSession } from './organizerSession';
 
-const key = 'organizer-test';
+const tournamentKey = 'organizer-test';
 
 export type User = ReturnType<typeof userEvent.setup>;
 
@@ -39,7 +40,7 @@ export type User = ReturnType<typeof userEvent.setup>;
  * test that makes the Draw knows where each Player sits.
  */
 export const createSession = (saved?: Tournament): OrganizerSession => {
-	const store = createLocalStorageStore<Tournament>(key, tournamentVersion);
+	const store = createLocalStorageStore<Tournament>(tournamentKey, tournamentVersion);
 	const random = createSeededRandom(1);
 	const session = createOrganizerSession({ store, now: Date.now, random });
 	if (saved) {
@@ -81,6 +82,7 @@ export const showPanel = (Panel: ComponentType<PanelProps>, saved?: Tournament) 
 	return { session, user: userEvent.setup() };
 };
 
+// Clicks the button with the name given, wherever it is on the screen.
 export const clickButton = (user: User, name: string) =>
 	user.click(screen.getByRole('button', { name }));
 
@@ -103,22 +105,38 @@ export const enterNumber = async (user: User, label: string, number: string) => 
 	await user.keyboard('{Enter}');
 };
 
+// Enters the number of Boards, saving it as the Organizer does on Enter.
 export const setBoardCount = async (user: User, count: string) => {
 	await enterNumber(user, 'Number of Boards', count);
 };
 
-// A refusal shows beside the controls that caused it.
+/*
+ * The refusal line in the section named, which holds a refusal's reason or nothing: a refusal shows
+ * beside the controls that caused it.
+ */
 export const getRefusalIn = (section: string) =>
 	within(screen.getByRole('region', { name: section })).getByRole('alert');
 
+// Every refusal line holding a refusal, wherever it is on the screen.
+export const listRefusalsShown = () =>
+	screen.getAllByRole('alert').filter((line) => line.textContent !== '');
+
+// Types a Player's name into the name box and presses Enter, registering them.
 export const register = async (user: User, name: string) => {
 	await user.type(screen.getByLabelText('Player name'), `${name}{Enter}`);
 };
 
+// A Player's name in their cell in the Players grid, as their Rename button names them.
+const readPlayerName = (cell: HTMLElement) => {
+	const renameButton = within(cell).getByRole('button', { name: /^Rename / });
+	return renameButton.getAttribute('aria-label')!.replace(/^Rename /, '');
+};
+
+// Each Player registered, in the Players grid's order.
 export const listPlayerNames = () =>
 	within(screen.getByRole('list', { name: 'Players' }))
 		.queryAllByRole('listitem')
-		.map((item) => item.querySelector('span')?.textContent);
+		.map(readPlayerName);
 
 /*
  * The running count of Players registered, in the Organizer's Players panel
@@ -157,7 +175,8 @@ export const recordWin = (user: User, tile: HTMLElement, winner: string) =>
 
 /*
  * A Tournament with the named Players registered, that many Boards set out, the Draw made with a
- * seeded random source as the session's own, and Started.
+ * seeded random source as the session's own, and Started. Like `startTournament`, but with Players
+ * named, so a test can find a Player on screen by name.
  */
 export const setUpStarted = (
 	names: readonly string[],
@@ -200,3 +219,10 @@ export const playMatches = (
  * brackets have their champion: the Tournament finished.
  */
 export const playToTheEnd = (playing: Tournament): Tournament => playMatches(playing);
+
+// Plays only the Losers Bracket's Matches, as playToTheEnd does, until it has its champion.
+export const playLosersBracketToItsChampion = (playing: Tournament): Tournament =>
+	playMatches(playing, {
+		isDone: (tournament) => getChampions(tournament).length > 0,
+		isToPlay: (m) => m.match.bracket === 'losers' && hasBothPlayersKnown(m),
+	});

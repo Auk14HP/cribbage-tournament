@@ -14,6 +14,7 @@ import {
 	clickButton,
 	enterNumber,
 	getRefusalIn,
+	listRefusalsShown,
 	playToTheEnd,
 	setUpStarted,
 	showPanel,
@@ -27,10 +28,6 @@ afterEach(() => {
 	cleanup();
 	localStorage.clear();
 });
-
-// Every refusal line holding a refusal, wherever it is on the screen.
-const listRefusalsShown = () =>
-	screen.getAllByRole('alert').filter((line) => line.textContent !== '');
 
 // The panel once the Losers Bracket is drawn, when the TV has two screens to cycle.
 const showPanelCyclingScreens = () => showPanel(TvDisplay, playIntoLosersBracket());

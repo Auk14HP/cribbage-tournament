@@ -1,11 +1,10 @@
 /*
  * Stand-ins for the browser features jsdom lacks, so every route test can render a screen that
- * uses them. The core's tests run in plain Node, with no window, so there is nothing to stand in
- * for there.
+ * uses them. Loaded through Vitest's setupFiles before each test file. The core's tests run in
+ * plain Node, with no window, so there is nothing to stand in for there.
  *
- * jsdom has no modal dialogs, so these open and close a dialog only. Escape and moving focus are
- * the browser's, covered in e2e/. Nor does it lay out a page, so scrolling a row into view does
- * nothing here; e2e/ covers it.
+ * A test file that imports setLaptopScheme gets this same module, already loaded, so the laptop
+ * it sets is the one matchMedia below answers for.
  */
 import { act } from '@testing-library/react';
 import { afterEach } from 'vitest';
@@ -24,7 +23,12 @@ export const setLaptopScheme = (scheme: 'light' | 'dark') => {
 };
 
 if (typeof window !== 'undefined') {
+	// jsdom lays out no page, so scrolling a row into view does nothing here; e2e/ covers it.
 	Element.prototype.scrollIntoView = () => {};
+	/*
+	 * jsdom has no modal dialogs, so these open and close a dialog only. Escape and moving focus
+	 * are the browser's, covered in e2e/.
+	 */
 	HTMLDialogElement.prototype.showModal = function () {
 		this.open = true;
 	};

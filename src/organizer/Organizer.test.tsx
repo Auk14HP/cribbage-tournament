@@ -15,6 +15,7 @@ import {
 	listMatchTiles,
 	listPlayerNames,
 	listWinnerNames,
+	playLosersBracketToItsChampion,
 	playToTheEnd,
 	readHouseRulesShown,
 	readPlayerCount,
@@ -30,7 +31,7 @@ import {
 	start,
 	type Tournament,
 } from '../tournament';
-import { expectOk, registerPlayers } from '../tournament/testSetup';
+import { expectOk, playDrawStaying, registerPlayers } from '../tournament/testSetup';
 import { setLaptopScheme } from '../jsdomStandIns';
 import { themeChoiceVersion, type ThemeChoice } from './themes';
 import { tvHeartbeatVersion, type TvHeartbeat } from '../tvHeartbeat';
@@ -127,12 +128,12 @@ describe('the organizer route', () => {
 	});
 
 	it('heads the screen with its phase, from Register Players to Tournament finished', () => {
-		const registered = registerPlayers('Dave K.', 'Big Dave');
+		const registered = registerPlayers('Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev');
 		const session = showOrganizerWithSession(registered);
 		const heading = screen.getByRole('heading', { level: 1 });
 		expect(heading).toHaveTextContent('Register Players');
 
-		const withBoards = expectOk(setBoardCountOn(registered, '1'));
+		const withBoards = expectOk(setBoardCountOn(registered, '3'));
 		const onHouseRules = expectOk(showHouseRulesOn(withBoards));
 		saveTournament(session, onHouseRules);
 		expect(heading).toHaveTextContent('House Rules');
@@ -145,7 +146,16 @@ describe('the organizer route', () => {
 		saveTournament(session, started);
 		expect(heading).toHaveTextContent('Now playing');
 
-		saveTournament(session, playToTheEnd(started));
+		/*
+		 * 6 Players on 3 Boards, the Draw played and its losers staying: once the Losers Bracket
+		 * has its champion, the Winners Bracket is still played.
+		 */
+		const intoLosersBracket = playDrawStaying(started);
+		const losersBracketWon = playLosersBracketToItsChampion(intoLosersBracket);
+		saveTournament(session, losersBracketWon);
+		expect(heading).toHaveTextContent('Now playing');
+
+		saveTournament(session, playToTheEnd(losersBracketWon));
 		expect(heading).toHaveTextContent('Tournament finished');
 	});
 

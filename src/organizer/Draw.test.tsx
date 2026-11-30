@@ -4,7 +4,6 @@ import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { listWaitingBadges, listWaitingText } from '../screenTestHelpers';
 import {
-	getChampions,
 	recordForfeit,
 	setBoardCount,
 	showHouseRules,
@@ -14,7 +13,6 @@ import {
 } from '../tournament';
 import {
 	expectOk,
-	hasBothPlayersKnown,
 	playIntoLosersBracket,
 	recordWin as recordWinOn,
 	registerPlayers,
@@ -29,6 +27,7 @@ import {
 	listMatchTileTexts,
 	listMatchTiles,
 	listWinnerNames,
+	playLosersBracketToItsChampion,
 	playMatches,
 	recordWin,
 	setUpStarted,
@@ -169,13 +168,6 @@ const playToTheEndForfeitingLosersBracket = (playing: Tournament) => {
 	});
 	return { tournament, finals: finals as Record<BracketName, [string, string]> };
 };
-
-// Plays only the Losers Bracket's Matches, as playToTheEnd does, until it has its champion.
-const playLosersBracketToItsChampion = (playing: Tournament): Tournament =>
-	playMatches(playing, {
-		isDone: (tournament) => getChampions(tournament).length > 0,
-		isToPlay: (m) => m.match.bracket === 'losers' && hasBothPlayersKnown(m),
-	});
 
 // Whether one element comes after another in the page, and so below it in a column.
 const isPlacedAfter = (earlier: HTMLElement, later: HTMLElement) =>
