@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Organizer } from './Organizer';
 import {
 	listWaitingBadges,
@@ -34,6 +34,7 @@ import {
 	setUpDraw,
 } from '../tournament/testSetup';
 import { createSeededRandom } from '../seededRandom';
+import { setLaptopScheme } from '../jsdomStandIns';
 import { themeChoiceVersion, type ThemeChoice } from './themes';
 import { tvHeartbeatVersion, type TvHeartbeat } from '../tvHeartbeat';
 
@@ -41,57 +42,10 @@ const key = 'organizer-test';
 const themeKey = 'organizer-theme-test';
 const heartbeatKey = 'organizer-heartbeat-test';
 
-/*
- * jsdom has no media queries, so this stands in for the laptop's light or dark setting, which a
- * test can change while the screen is open, as the laptop does at dusk.
- */
-let isLaptopDark = false;
-const laptopSchemeListeners = new Set<() => void>();
-
-const setLaptopScheme = (scheme: 'light' | 'dark') => {
-	isLaptopDark = scheme === 'dark';
-	act(() => laptopSchemeListeners.forEach((listener) => listener()));
-};
-
-/*
- * jsdom has no modal dialogs, so these stand in for the browser's, opening and closing only. Escape
- * and moving focus are the browser's, covered in e2e/. Nor does it lay out a page, so scrolling a
- * row into view does nothing here; e2e/ covers it.
- */
-beforeAll(() => {
-	Element.prototype.scrollIntoView = () => {};
-	HTMLDialogElement.prototype.showModal = function () {
-		this.open = true;
-	};
-	HTMLDialogElement.prototype.close = function () {
-		this.open = false;
-	};
-	/*
-	 * The browser's `window.matchMedia(query)` answers whether a CSS media query fits the page now,
-	 * such as `(prefers-color-scheme: dark)` while the laptop is set dark, and tells listeners when
-	 * the answer changes. `matches` is a getter, so each read answers for the laptop's setting at
-	 * that moment, as the browser's does.
-	 */
-	window.matchMedia = (query: string) =>
-		({
-			media: query,
-			get matches() {
-				return query === '(prefers-color-scheme: dark)' && isLaptopDark;
-			},
-			addEventListener: (_type: string, listener: () => void) => {
-				laptopSchemeListeners.add(listener);
-			},
-			removeEventListener: (_type: string, listener: () => void) => {
-				laptopSchemeListeners.delete(listener);
-			},
-		}) as unknown as MediaQueryList;
-});
-
 afterEach(() => {
 	vi.useRealTimers();
 	cleanup();
 	localStorage.clear();
-	isLaptopDark = false;
 });
 
 type User = ReturnType<typeof userEvent.setup>;
