@@ -15,8 +15,6 @@ import {
 	listMatchTiles,
 	listPlayerNames,
 	listWinnerNames,
-	playLosersBracketToItsChampion,
-	playToTheEnd,
 	readHouseRulesShown,
 	readPlayerCount,
 	recordWin,
@@ -31,7 +29,13 @@ import {
 	start,
 	type Tournament,
 } from '../tournament';
-import { expectOk, playDrawStaying, registerPlayers } from '../tournament/testSetup';
+import {
+	expectOk,
+	playDrawStaying,
+	playLosersBracketToItsChampion,
+	playToTheEnd,
+	registerPlayers,
+} from '../tournament/testSetup';
 import { setLaptopScheme } from '../jsdomStandIns';
 import { themeChoiceVersion, type ThemeChoice } from './themes';
 import { tvHeartbeatVersion, type TvHeartbeat } from '../tvHeartbeat';

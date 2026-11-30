@@ -1,9 +1,9 @@
 /*
  * Helpers that more than one of the Organizer screen's test files needs: the Organizer's session
  * over the real storage adapter, a panel shown on its own against it, the steps the Organizer
- * takes on screen, and Tournaments built with the core's commands for a test to start from. A
- * helper only one file uses stays in that file; helpers both routes share are in
- * `src/screenTestHelpers.ts`.
+ * takes on screen. A helper only one file uses stays in that file; helpers both routes share are
+ * in `src/screenTestHelpers.ts`, and Tournaments built with the core's commands for a test to
+ * start from are in `src/tournament/testSetup.ts`.
  */
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,21 +11,7 @@ import { createElement, type ComponentType } from 'react';
 import { createSeededRandom } from '../seededRandom';
 import { saveTournament } from '../screenTestHelpers';
 import { createLocalStorageStore } from '../storage';
-import {
-	getChampions,
-	getMatchesOnBoards,
-	start,
-	tournamentVersion,
-	type MatchOnBoard,
-	type Random,
-	type Tournament,
-} from '../tournament';
-import {
-	expectOk,
-	hasBothPlayersKnown,
-	recordWin as recordWinOn,
-	setUpDraw,
-} from '../tournament/testSetup';
+import { tournamentVersion, type Random, type Tournament } from '../tournament';
 import { useTournament } from '../useTournament';
 import type { Apply } from './controls';
 import { createOrganizerSession, type OrganizerSession } from './organizerSession';
@@ -179,57 +165,3 @@ export const listWinnerNames = (tile: HTMLElement) =>
 
 export const recordWin = (user: User, tile: HTMLElement, winner: string) =>
 	user.click(within(tile).getByRole('button', { name: winner }));
-
-/*
- * A Tournament with the named Players registered, that many Boards set out, the Draw made with a
- * seeded random source as the session's own, and Started. Like `startTournament`, but with Players
- * named, so a test can find a Player on screen by name.
- */
-export const setUpStarted = (
-	names: readonly string[],
-	{ boards }: { boards: number },
-): Tournament => {
-	const drawn = setUpDraw(names, { boards });
-	return expectOk(start(drawn));
-};
-
-// How playMatches plays: when it stops, which Matches it plays and how it records each.
-interface PlayMatchesOptions {
-	// Whether to stop: by default once the Tournament is finished.
-	readonly isDone?: (tournament: Tournament) => boolean;
-	// Whether a Match on a Board is one to play: by default any with both its Players known.
-	readonly isToPlay?: (matchOnBoard: MatchOnBoard) => boolean;
-	// Records a Match's result: by default its first-named Player wins and the loser leaves.
-	readonly recordResult?: (tournament: Tournament, matchOnBoard: MatchOnBoard) => Tournament;
-}
-
-// Plays the Matches on a Board one at a time, as the options say, until it is told to stop.
-export const playMatches = (
-	playing: Tournament,
-	{
-		isDone = (tournament) => tournament.phase === 'finished',
-		isToPlay = hasBothPlayersKnown,
-		recordResult = (tournament, matchOnBoard) =>
-			recordWinOn(tournament, matchOnBoard, 'leaving'),
-	}: PlayMatchesOptions = {},
-): Tournament => {
-	let tournament = playing;
-	while (!isDone(tournament)) {
-		const nextMatch = getMatchesOnBoards(tournament).find(isToPlay)!;
-		tournament = recordResult(tournament, nextMatch);
-	}
-	return tournament;
-};
-
-/*
- * Plays every Match left, the first-named Player winning each and every loser leaving, until both
- * brackets have their champion: the Tournament finished.
- */
-export const playToTheEnd = (playing: Tournament): Tournament => playMatches(playing);
-
-// Plays only the Losers Bracket's Matches, as playToTheEnd does, until it has its champion.
-export const playLosersBracketToItsChampion = (playing: Tournament): Tournament =>
-	playMatches(playing, {
-		isDone: (tournament) => getChampions(tournament).length > 0,
-		isToPlay: (m) => m.match.bracket === 'losers' && hasBothPlayersKnown(m),
-	});

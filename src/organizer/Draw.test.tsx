@@ -14,9 +14,12 @@ import {
 import {
 	expectOk,
 	playIntoLosersBracket,
+	playLosersBracketToItsChampion,
+	playMatches,
 	recordWin as recordWinOn,
 	registerPlayers,
 	setUpDraw,
+	setUpStarted,
 } from '../tournament/testSetup';
 import { Draw } from './Draw';
 import { HouseRules } from './HouseRules';
@@ -27,10 +30,7 @@ import {
 	listMatchTileTexts,
 	listMatchTiles,
 	listWinnerNames,
-	playLosersBracketToItsChampion,
-	playMatches,
 	recordWin,
-	setUpStarted,
 	showPanel,
 	type User,
 } from './organizerTestHelpers';

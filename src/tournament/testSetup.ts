@@ -10,6 +10,7 @@ import { getPlayerName } from '../wording';
 import {
 	createTournament,
 	getBracketPicture,
+	getChampions,
 	getMatchKey,
 	getMatchesOnBoards,
 	getWaitingForBoard,
@@ -271,3 +272,56 @@ export const playIntoLosersBracket = (): Tournament => {
 	const started = expectOk(start(drawn));
 	return playDrawStaying(started);
 };
+
+/*
+ * A Tournament with the named Players registered, that many Boards set out, the Draw made as
+ * setUpDraw makes it, and Started. Like startTournament, but with the Players named, so a test can
+ * find a Player on screen by name.
+ */
+export const setUpStarted = (
+	names: readonly string[],
+	{ boards }: { boards: number },
+): Tournament => {
+	const drawn = setUpDraw(names, { boards });
+	return expectOk(start(drawn));
+};
+
+// How playMatches plays: when it stops, which Matches it plays and how it records each.
+interface PlayMatchesOptions {
+	// Whether to stop: by default once the Tournament is finished.
+	readonly isDone?: (tournament: Tournament) => boolean;
+	// Whether a Match on a Board is one to play: by default any with both its Players known.
+	readonly isToPlay?: (matchOnBoard: MatchOnBoard) => boolean;
+	// Records a Match's result: by default its first-named Player wins and the loser leaves.
+	readonly recordResult?: (tournament: Tournament, matchOnBoard: MatchOnBoard) => Tournament;
+}
+
+// Plays the Matches on a Board one at a time, as the options say, until it is told to stop.
+export const playMatches = (
+	playing: Tournament,
+	{
+		isDone = (tournament) => tournament.phase === 'finished',
+		isToPlay = hasBothPlayersKnown,
+		recordResult = (tournament, matchOnBoard) => recordWin(tournament, matchOnBoard, 'leaving'),
+	}: PlayMatchesOptions = {},
+): Tournament => {
+	let tournament = playing;
+	while (!isDone(tournament)) {
+		const nextMatch = getMatchesOnBoards(tournament).find(isToPlay)!;
+		tournament = recordResult(tournament, nextMatch);
+	}
+	return tournament;
+};
+
+/*
+ * Plays every Match left, the first-named Player winning each and every loser leaving, until both
+ * brackets have their champion: the Tournament finished.
+ */
+export const playToTheEnd = (playing: Tournament): Tournament => playMatches(playing);
+
+// Plays only the Losers Bracket's Matches, as playToTheEnd does, until it has its champion.
+export const playLosersBracketToItsChampion = (playing: Tournament): Tournament =>
+	playMatches(playing, {
+		isDone: (tournament) => getChampions(tournament).length > 0,
+		isToPlay: (m) => m.match.bracket === 'losers' && hasBothPlayersKnown(m),
+	});

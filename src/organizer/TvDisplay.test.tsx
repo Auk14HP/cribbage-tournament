@@ -7,16 +7,16 @@ import { chooseTvScreen, start } from '../tournament';
 import {
 	expectOk,
 	playIntoLosersBracket,
+	playToTheEnd,
 	registerPlayers,
 	setUpDraw,
+	setUpStarted,
 } from '../tournament/testSetup';
 import {
 	clickButton,
 	enterNumber,
 	getRefusalIn,
 	listRefusalsShown,
-	playToTheEnd,
-	setUpStarted,
 	showPanel,
 	typeNumber,
 	type User,
