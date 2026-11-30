@@ -13,7 +13,6 @@ import { saveTournament } from '../screenTestHelpers';
 import { createLocalStorageStore } from '../storage';
 import {
 	getMatchesOnBoards,
-	showHouseRules,
 	start,
 	tournamentVersion,
 	type MatchOnBoard,
@@ -24,7 +23,6 @@ import {
 	expectOk,
 	hasBothPlayersKnown,
 	recordWin as recordWinOn,
-	registerPlayers,
 	setUpDraw,
 } from '../tournament/testSetup';
 import { useTournament } from '../useTournament';
@@ -157,12 +155,6 @@ export const listWinnerNames = (tile: HTMLElement) =>
 export const recordWin = (user: User, tile: HTMLElement, winner: string) =>
 	user.click(within(tile).getByRole('button', { name: winner }));
 
-// A Tournament with the named Players registered, gone on to the House Rules step.
-export const setUpHouseRules = (...names: readonly string[]): Tournament => {
-	const registered = registerPlayers(...names);
-	return expectOk(showHouseRules(registered));
-};
-
 /*
  * A Tournament with the named Players registered, that many Boards set out, the Draw made with a
  * seeded random source as the session's own, and Started.
@@ -176,7 +168,7 @@ export const setUpStarted = (
 };
 
 // How playMatches plays: when it stops, which Matches it plays and how it records each.
-export interface PlayMatchesOptions {
+interface PlayMatchesOptions {
 	// Whether to stop: by default once the Tournament is finished.
 	readonly isDone?: (tournament: Tournament) => boolean;
 	// Whether a Match on a Board is one to play: by default any with both its Players known.

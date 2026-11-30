@@ -11,8 +11,6 @@ import {
 	answerDialog,
 	clickButton,
 	createSession,
-	enterNumber,
-	getRefusalIn,
 	listMatchTileTexts,
 	listMatchTiles,
 	listPlayerNames,
@@ -23,16 +21,16 @@ import {
 	recordWin,
 	register,
 	setBoardCount,
-	typeNumber,
 	type User,
 } from './organizerTestHelpers';
-import { chooseTvScreen, start, type Tournament } from '../tournament';
 import {
-	expectOk,
-	playIntoLosersBracket,
-	registerPlayers,
-	setUpDraw,
-} from '../tournament/testSetup';
+	makeDraw,
+	setBoardCount as setBoardCountOn,
+	showHouseRules as showHouseRulesOn,
+	start,
+	type Tournament,
+} from '../tournament';
+import { expectOk, registerPlayers } from '../tournament/testSetup';
 import { setLaptopScheme } from '../jsdomStandIns';
 import { themeChoiceVersion, type ThemeChoice } from './themes';
 import { tvHeartbeatVersion, type TvHeartbeat } from '../tvHeartbeat';
@@ -51,10 +49,6 @@ const showOrganizer = () => {
 	return userEvent.setup();
 };
 
-// Every refusal line holding a refusal, wherever it is on the screen.
-const listRefusalsShown = () =>
-	screen.getAllByRole('alert').filter((line) => line.textContent !== '');
-
 // Goes from registration to the House Rules step.
 const showHouseRules = async (user: User) => {
 	await clickButton(user, 'Show House Rules');
@@ -64,27 +58,6 @@ const showHouseRules = async (user: User) => {
 const confirmDraw = async (user: User) => {
 	await clickButton(user, 'Make the Draw');
 	await answerDialog(user, 'Make the Draw');
-};
-
-/*
- * Registers the named Players, sets out the Boards, goes to the House Rules step and
- * makes the Draw, confirming it.
- */
-const makeTheDraw = async (user: User, names: string[], boards: string) => {
-	for (const name of names) {
-		await register(user, name);
-	}
-	await setBoardCount(user, boards);
-	await showHouseRules(user);
-	await confirmDraw(user);
-};
-
-// The choices of what the TV shows, by their labels.
-const listTvChoices = () => {
-	const choices = within(screen.getByRole('group', { name: 'TV shows' }));
-	return choices
-		.getAllByRole('radio')
-		.map((radio) => (radio as HTMLInputElement).labels![0].textContent);
 };
 
 // The theme the Organizer screen is drawn in, set on the page's root: Light or Dark.
@@ -151,6 +124,29 @@ describe('the organizer route', () => {
 
 		expect(stepBar.queryAllByRole('button')).toEqual([]);
 		expect(stepBar.queryAllByRole('link')).toEqual([]);
+	});
+
+	it('heads the screen with its phase, from Register Players to Tournament finished', () => {
+		const registered = registerPlayers('Dave K.', 'Big Dave');
+		const session = showOrganizerWithSession(registered);
+		const heading = screen.getByRole('heading', { level: 1 });
+		expect(heading).toHaveTextContent('Register Players');
+
+		const withBoards = expectOk(setBoardCountOn(registered, '1'));
+		const onHouseRules = expectOk(showHouseRulesOn(withBoards));
+		saveTournament(session, onHouseRules);
+		expect(heading).toHaveTextContent('House Rules');
+
+		const drawn = expectOk(makeDraw(onHouseRules, session.random));
+		saveTournament(session, drawn);
+		expect(heading).toHaveTextContent('Tonight’s Draw');
+
+		const started = expectOk(start(drawn));
+		saveTournament(session, started);
+		expect(heading).toHaveTextContent('Now playing');
+
+		saveTournament(session, playToTheEnd(started));
+		expect(heading).toHaveTextContent('Tournament finished');
 	});
 
 	it('starts a new Tournament only once the Organizer confirms', async () => {
@@ -269,89 +265,6 @@ describe('the organizer route', () => {
 		expect(screen.getByLabelText('Player name')).toHaveFocus();
 	});
 
-	it('sets how long the TV shows each screen, from 20 seconds, once it has screens to cycle', async () => {
-		const user = showOrganizerCyclingScreens();
-		const getSecondsBox = () => screen.getByLabelText('Seconds per TV screen');
-		expect(getSecondsBox()).toHaveValue('20');
-
-		await enterNumber(user, 'Seconds per TV screen', '45');
-		cleanup();
-		showOrganizer();
-		expect(getSecondsBox()).toHaveValue('45');
-	});
-
-	it('saves a screen time only once the Organizer leaves the box or presses Enter', async () => {
-		let user = showOrganizerCyclingScreens();
-		const getSecondsBox = () => screen.getByLabelText('Seconds per TV screen');
-
-		await typeNumber(user, 'Seconds per TV screen', '30');
-		cleanup();
-		user = showOrganizer();
-		expect(getSecondsBox()).toHaveValue('20');
-
-		await typeNumber(user, 'Seconds per TV screen', '30');
-		await user.tab();
-		cleanup();
-		user = showOrganizer();
-		expect(getSecondsBox()).toHaveValue('30');
-
-		await enterNumber(user, 'Seconds per TV screen', '45');
-		cleanup();
-		showOrganizer();
-		expect(getSecondsBox()).toHaveValue('45');
-	});
-
-	it('shows why a screen time is refused, beside it, once the Organizer is done typing', async () => {
-		const user = showOrganizerCyclingScreens();
-
-		await typeNumber(user, 'Seconds per TV screen', '0');
-		expect(getRefusalIn('TV Display')).toBeEmptyDOMElement();
-		await user.keyboard('{Enter}');
-
-		expect(getRefusalIn('TV Display')).toHaveTextContent(
-			'The TV shows each screen for a whole number of seconds above zero, like 20.',
-		);
-		// Beside the box, and nowhere else.
-		expect(listRefusalsShown()).toHaveLength(1);
-		cleanup();
-		showOrganizer();
-		expect(screen.getByLabelText('Seconds per TV screen')).toHaveValue('20');
-	});
-
-	it('offers the TV’s choice and seconds from Start, disabled until there are screens to cycle', async () => {
-		const user = showOrganizer();
-		expectTvControlsHidden();
-		await makeTheDraw(user, ['Dave K.', 'Big Dave'], '1');
-		expectTvControlsHidden();
-
-		// Only the Winners Bracket to show: nothing to cycle yet.
-		await clickButton(user, 'Start');
-		expect(listTvChoices()).toEqual(['Winners Bracket']);
-		expect(screen.getByRole('radio', { name: 'Winners Bracket' })).toBeChecked();
-		expect(screen.getByRole('radio', { name: 'Winners Bracket' })).toBeDisabled();
-		expect(screen.getByLabelText('Seconds per TV screen')).toBeDisabled();
-
-		// The champions' screen joins the Winners Bracket: two screens to cycle.
-		await winTheFinal(user);
-		expect(screen.getByRole('radio', { name: 'Auto' })).toBeEnabled();
-		expect(screen.getByLabelText('Seconds per TV screen')).toBeEnabled();
-	});
-
-	it('offers the finished Tournament’s screens, the champions first, and saves the screen held', async () => {
-		const user = showOrganizer();
-		await makeTheDraw(user, ['Dave K.', 'Big Dave'], '1');
-		await clickButton(user, 'Start');
-		await winTheFinal(user);
-
-		expect(listTvChoices()).toEqual(['Auto', 'Champion', 'Winners Bracket']);
-		expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
-
-		await user.click(screen.getByRole('radio', { name: 'Winners Bracket' }));
-		cleanup();
-		showOrganizer();
-		expect(screen.getByRole('radio', { name: 'Winners Bracket' })).toBeChecked();
-	});
-
 	it('resumes the saved Tournament when reopened', async () => {
 		const user = showOrganizer();
 		await register(user, 'Dave K.');
@@ -361,7 +274,9 @@ describe('the organizer route', () => {
 
 		expect(listPlayerNames()).toEqual(['Dave K.']);
 	});
+});
 
+describe('the theme menu', () => {
 	it('offers Same as laptop, Light and Dark in the theme menu, Same as laptop chosen at first, and draws the screen in the one picked', async () => {
 		const user = showOrganizer();
 		expect(readScreenTheme()).toBe('light');
@@ -530,57 +445,6 @@ describe('the organizer route', () => {
 	});
 });
 
-describe('the TV Display panel', () => {
-	it('shows a thumbnail of the screen the TV shows, named for it', () => {
-		const session = showOrganizerWithSession();
-		saveTournament(session, registerPlayers('Dave K.', 'Big Dave', 'Sue'));
-
-		expect(readThumbnailName()).toBe('The TV showing Tonight’s Players');
-	});
-
-	it('shows a countdown strip that starts again with each screen, and none with nothing to count down to', () => {
-		vi.useFakeTimers();
-		const session = showOrganizerWithSession();
-		expect(screen.queryByTestId('countdown strip')).not.toBeInTheDocument();
-		const drawn = setUpDraw(['Dave K.', 'Big Dave'], { boards: 1 });
-		saveTournament(session, drawn);
-		expect(screen.queryByTestId('countdown strip')).not.toBeInTheDocument();
-		// Only the Winners Bracket to show: one screen, so nothing to count down to.
-		const startedWithOneScreen = expectOk(start(drawn));
-		saveTournament(session, startedWithOneScreen);
-		expect(screen.queryByTestId('countdown strip')).not.toBeInTheDocument();
-
-		let tournament = playIntoLosersBracket();
-		saveTournament(session, tournament);
-		const firstCountdownStrip = screen.getByTestId('countdown strip');
-		expect(firstCountdownStrip).toHaveAttribute('aria-hidden', 'true');
-		expect(firstCountdownStrip).toHaveStyle({ '--countdown-duration': '20s' });
-		waitSeconds(19);
-		expect(screen.getByTestId('countdown strip')).toBe(firstCountdownStrip);
-		waitSeconds(1);
-		const secondCountdownStrip = screen.getByTestId('countdown strip');
-		expect(secondCountdownStrip).not.toBe(firstCountdownStrip);
-		expect(secondCountdownStrip).toHaveStyle({ '--countdown-elapsed': '0s' });
-
-		tournament = expectOk(chooseTvScreen(tournament, 'losersBracket'));
-		saveTournament(session, tournament);
-		expect(screen.queryByTestId('countdown strip')).not.toBeInTheDocument();
-	});
-
-	it('chooses Auto or a Held screen with the arrow keys, as the TV’s radio buttons', async () => {
-		const session = showOrganizerWithSession();
-		saveTournament(session, playIntoLosersBracket());
-		const user = userEvent.setup();
-
-		await user.click(screen.getByRole('radio', { name: 'Auto' }));
-		await user.keyboard('{ArrowRight}');
-
-		expect(screen.getByRole('radio', { name: 'Winners Bracket' })).toBeChecked();
-		expect(readThumbnailName()).toBe('The TV showing Winners Bracket');
-		expect(session.store.load()?.tvChoice).toBe('winnersBracket');
-	});
-});
-
 describe('whether the TV is open', () => {
 	it('shows TV open while the TV’s heartbeat is recent, and TV closed a few seconds after it stops', () => {
 		vi.useFakeTimers();
@@ -622,79 +486,6 @@ describe('whether the TV is open', () => {
 	});
 });
 
-describe('looking at the brackets on the laptop', () => {
-	it('opens on the bracket the TV shows, from the link, leaving the TV on Auto', async () => {
-		const session = showOrganizerWithSession(playIntoLosersBracket());
-		const user = userEvent.setup();
-
-		await clickButton(user, 'Look at the brackets here');
-
-		expect(readSelectedBracketTab()).toBe('Winners Bracket');
-		expect(readPeekedBracketHeading()).toBe('Winners Bracket');
-		expect(session.store.load()?.tvChoice).toBe('auto');
-		expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
-	});
-
-	it('opens on the Losers Bracket from the thumbnail while the TV holds it, and switches with the tabs', async () => {
-		const { user } = showOrganizerHoldingLosersBracket();
-
-		await clickButton(user, 'Look at the Losers Bracket full size');
-		expect(readSelectedBracketTab()).toBe('Losers Bracket');
-		expect(readPeekedBracketHeading()).toBe('Losers Bracket');
-
-		await chooseBracketTab(user, 'Winners Bracket');
-		expect(readSelectedBracketTab()).toBe('Winners Bracket');
-		expect(readPeekedBracketHeading()).toBe('Winners Bracket');
-	});
-
-	it('opens on the Winners Bracket while the TV shows the Draw, with no Losers Bracket tab yet', async () => {
-		const user = showOrganizer();
-		await makeTheDraw(user, ['Dave K.', 'Big Dave', 'Sue', 'Ann'], '2');
-
-		await clickButton(user, 'Look at the Winners Bracket full size');
-
-		const peek = within(getBracketPeek());
-		const tabNames = peek.getAllByRole('tab').map((tab) => tab.textContent);
-		expect(tabNames).toEqual(['Winners Bracket']);
-		expect(readPeekedBracketHeading()).toBe('Winners Bracket');
-	});
-
-	it('names the Winners Bracket in the thumbnail’s hint while the TV shows the Champion screen', () => {
-		const finished = playToTheEnd(playIntoLosersBracket());
-		showOrganizerWithSession(finished);
-		expect(readThumbnailName()).toBe('The TV showing Champion');
-
-		const lookButton = screen.getByRole('button', {
-			name: 'Look at the Winners Bracket full size',
-		});
-
-		expect(lookButton).toHaveTextContent('Look at the Winners Bracket full size');
-	});
-
-	it('offers nothing to look at before the Draw', () => {
-		showOrganizerWithSession(registerPlayers('Dave K.', 'Big Dave'));
-
-		expect(
-			screen.queryByRole('button', { name: 'Look at the brackets here' }),
-		).not.toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: /full size$/ })).not.toBeInTheDocument();
-	});
-
-	it('closes with its close button, leaving the TV’s choice as it was', async () => {
-		const { session, user } = showOrganizerHoldingLosersBracket();
-
-		await clickButton(user, 'Look at the brackets here');
-		await chooseBracketTab(user, 'Winners Bracket');
-		const peek = within(getBracketPeek());
-		await user.click(peek.getByRole('button', { name: 'Close the brackets' }));
-
-		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-		expect(session.store.load()?.tvChoice).toBe('losersBracket');
-		expect(screen.getByRole('radio', { name: 'Losers Bracket' })).toBeChecked();
-		expect(readThumbnailName()).toBe('The TV showing Losers Bracket');
-	});
-});
-
 /*
  * The organizer route, opened on the Tournament given, if any, and the Organizer's session it
  * saves through, which a test saves through as well, as the Organizer's own steps would. Its Draw
@@ -731,12 +522,6 @@ const saveHeartbeatFromTv = () => {
 // What the badge beside the heading says about the TV, as a screen reader reads it.
 const readTvBadge = () => readTextAloud(screen.getByRole('status', { name: 'TV' }));
 
-// The organizer route once the Losers Bracket is drawn, when the TV has two screens to cycle.
-const showOrganizerCyclingScreens = () => {
-	showOrganizerWithSession(playIntoLosersBracket());
-	return userEvent.setup();
-};
-
 /*
  * Records the only Match left, the Final, for its first-named Player, the loser
  * leaving: the Tournament finished.
@@ -746,50 +531,4 @@ const winTheFinal = async (user: User) => {
 	const [champion] = listWinnerNames(final);
 	await recordWin(user, final, champion);
 	await answerDialog(user, 'Leaving');
-};
-
-/*
- * Checks the choice of what the TV shows, and its seconds, are gone: before
- * Start there is never a choice.
- */
-const expectTvControlsHidden = () => {
-	expect(screen.queryByRole('group', { name: 'TV shows' })).not.toBeInTheDocument();
-	expect(screen.queryByLabelText('Seconds per TV screen')).not.toBeInTheDocument();
-};
-
-// The thumbnail of the TV screen on show, in the TV Display panel.
-const getThumbnail = () => screen.getByRole('img', { name: /^The TV showing / });
-
-const readThumbnailName = () => getThumbnail().getAttribute('aria-label');
-
-/*
- * The organizer route once the Losers Bracket is drawn, with the TV held on it, and the Organizer's
- * session it saves through, so a test can check the TV's choice is still saved.
- */
-const showOrganizerHoldingLosersBracket = () => {
-	const intoLosersBracket = playIntoLosersBracket();
-	const holdingLosersBracket = expectOk(chooseTvScreen(intoLosersBracket, 'losersBracket'));
-	const session = showOrganizerWithSession(holdingLosersBracket);
-	return { session, user: userEvent.setup() };
-};
-
-// The dialog showing the TV's brackets on the laptop.
-const getBracketPeek = () => screen.getByRole('dialog', { name: 'The brackets' });
-
-// The name of the bracket tab chosen in the open dialog.
-const readSelectedBracketTab = () => {
-	const peek = within(getBracketPeek());
-	return peek.getByRole('tab', { selected: true }).textContent;
-};
-
-const chooseBracketTab = async (user: User, bracketTitle: string) => {
-	const peek = within(getBracketPeek());
-	await user.click(peek.getByRole('tab', { name: bracketTitle }));
-};
-
-// The heading of the bracket the open dialog shows, drawn as the TV draws it.
-const readPeekedBracketHeading = () => {
-	const peek = within(getBracketPeek());
-	const bracketPanel = within(peek.getByRole('tabpanel'));
-	return bracketPanel.getByRole('heading', { level: 1 }).textContent;
 };

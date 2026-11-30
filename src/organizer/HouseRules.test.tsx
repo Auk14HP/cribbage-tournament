@@ -2,13 +2,14 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { showHouseRules, type Tournament } from '../tournament';
+import { expectOk, registerPlayers } from '../tournament/testSetup';
 import { HouseRules } from './HouseRules';
 import {
 	answerDialog,
 	clickButton,
 	getRefusalIn,
 	readHouseRulesShown,
-	setUpHouseRules,
 	showPanel,
 } from './organizerTestHelpers';
 
@@ -16,6 +17,12 @@ afterEach(() => {
 	cleanup();
 	localStorage.clear();
 });
+
+// A Tournament with the named Players registered, gone on to the House Rules step.
+const setUpHouseRules = (...names: readonly string[]): Tournament => {
+	const registered = registerPlayers(...names);
+	return expectOk(showHouseRules(registered));
+};
 
 /*
  * Each House Rule card's tag, in order: "ON THE TV" for those shown, "NEXT" for
