@@ -22,15 +22,15 @@ import { tvPicture } from './classes';
 export const TvThumbnail = ({
 	tournament,
 	onShow,
-	bracketOnShow,
+	bracketToLookAt,
 	onLook,
 }: {
 	tournament: Tournament;
 	onShow: TvScreenOnShow;
-	bracketOnShow: BracketName;
+	bracketToLookAt: BracketName;
 	onLook: (() => void) | undefined;
 }) => {
-	const lookLabel = `Look at the ${bracketTitles[bracketOnShow]} full size`;
+	const lookLabel = `Look at the ${bracketTitles[bracketToLookAt]} full size`;
 	return (
 		<div data-testid="tv thumbnail" className="relative">
 			<div

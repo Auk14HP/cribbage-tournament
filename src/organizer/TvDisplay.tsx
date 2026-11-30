@@ -61,9 +61,9 @@ export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply
 	 * The bracket to look at first: the one on show, or the Winners Bracket while the screen on
 	 * show holds none.
 	 */
-	const bracketOnShow = tvScreenBrackets[onShow.screen] ?? 'winners';
+	const bracketToLookAt = tvScreenBrackets[onShow.screen] ?? 'winners';
 	const lookAtBrackets = () => {
-		setPeekedBracket(bracketOnShow);
+		setPeekedBracket(bracketToLookAt);
 		bracketPeek.current?.showModal();
 	};
 	return (
@@ -82,7 +82,7 @@ export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply
 				<TvThumbnail
 					tournament={tournament}
 					onShow={onShow}
-					bracketOnShow={bracketOnShow}
+					bracketToLookAt={bracketToLookAt}
 					onLook={hasBrackets ? lookAtBrackets : undefined}
 				/>
 				{/*

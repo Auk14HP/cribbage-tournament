@@ -34,7 +34,7 @@ describe('choosing what the TV shows', () => {
 
 	it('is refused before Start', () => {
 		const registering = createTournament();
-		const drawn = expectOk(makeSeededDraw({ players: 4, boards: 2 }));
+		const drawn = showDraw();
 		const refusal = { ok: false, reason: 'Press Start before choosing what the TV shows.' };
 
 		expect(chooseTvScreen(registering, 'winnersBracket')).toEqual(refusal);
@@ -92,11 +92,7 @@ describe('the brackets drawn', () => {
 	it.each([
 		['registering', registerTwoPlayers, []],
 		['announcing the House Rules', announceHouseRules, []],
-		[
-			'showing the Draw',
-			() => expectOk(makeSeededDraw({ players: 6, boards: 3 })),
-			['winners'],
-		],
+		['showing the Draw', showDraw, ['winners']],
 		['Started', () => startTournament({ players: 6, boards: 3 }), ['winners']],
 		[
 			'into the Losers Bracket',
@@ -138,11 +134,7 @@ describe('the TV screen on show', () => {
 	it.each([
 		['registering', registerTwoPlayers, 'Tonight’s Players'],
 		['announcing the House Rules', announceHouseRules, 'House Rules'],
-		[
-			'showing the Draw',
-			() => expectOk(makeSeededDraw({ players: 4, boards: 2 })),
-			'Tonight’s Draw',
-		],
+		['showing the Draw', showDraw, 'Tonight’s Draw'],
 		['in progress', () => playIntoLosersBracket({ atSecond: 0 }), 'Winners Bracket'],
 		['finished', () => finishTwoPlayerTournament(), 'Champion'],
 	])('names the screen on show while %s', (_phase, setUp, name) => {
@@ -154,7 +146,7 @@ describe('the TV screen on show', () => {
 	it('is the phase’s own screen before Start, with no countdown', () => {
 		const registering = registerTwoPlayers();
 		const onHouseRules = announceHouseRules();
-		const drawn = expectOk(makeSeededDraw({ players: 4, boards: 2 }));
+		const drawn = showDraw();
 
 		expect(findScreenOnShowAt(registering, { atSecond: 95 })).toEqual({
 			screen: 'tonightsPlayers',
@@ -166,7 +158,7 @@ describe('the TV screen on show', () => {
 	});
 
 	it('is a phase’s only screen with no countdown, however long it shows', () => {
-		const drawn = expectOk(makeSeededDraw({ players: 4, boards: 2 }));
+		const drawn = showDraw();
 		const started = runCommand(drawn, start(drawn), { atSecond: 0 });
 
 		expect(findScreenOnShowAt(started, { atSecond: 0 })).toEqual({ screen: 'winnersBracket' });
@@ -353,6 +345,9 @@ const announceHouseRules = (): Tournament => {
 	const registered = registerTwoPlayers();
 	return expectOk(showHouseRules(registered));
 };
+
+// 4 Players on 2 Boards, the Draw made and shown as Tonight's Draw, before Start.
+const showDraw = (): Tournament => expectOk(makeSeededDraw({ players: 4, boards: 2 }));
 
 // Two Players, Started: their one Match is the final.
 const startTwoPlayerTournament = (): Tournament => startTournament({ players: 2, boards: 1 });

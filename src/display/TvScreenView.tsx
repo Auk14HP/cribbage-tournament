@@ -5,12 +5,33 @@
  * window, or a thumbnail on the laptop.
  */
 import type { ReactNode } from 'react';
-import type { Random, Tournament, TvScreen, TvScreenOnShow } from '../tournament';
+import {
+	tvScreenBrackets,
+	type Random,
+	type Tournament,
+	type TvScreen,
+	type TvScreenOnShow,
+} from '../tournament';
 import { Bracket } from './Bracket';
 import { Champion } from './Champion';
 import { HouseRules } from './HouseRules';
 import { Players } from './Players';
 import { countdownRing } from './tvScreenOnShow';
+
+/*
+ * Returns how to draw a screen that holds a bracket: the bracket the core says it holds, under the
+ * heading given, or the bracket's own title.
+ */
+const drawBracketScreen =
+	(screen: TvScreen, heading?: string) =>
+	(tournament: Tournament): ReactNode => {
+		const bracketName = tvScreenBrackets[screen];
+		return (
+			bracketName && (
+				<Bracket tournament={tournament} bracketName={bracketName} heading={heading} />
+			)
+		);
+	};
 
 /*
  * Each screen's picture, and whether it keeps clear of the countdown ring's strip: every screen
@@ -31,17 +52,15 @@ const pictures: Record<
 	},
 	// The Winners Bracket as the Draw stands, until Start.
 	tonightsDraw: {
-		draw: (tournament) => (
-			<Bracket tournament={tournament} bracketName="winners" heading="Tonight’s Draw" />
-		),
+		draw: drawBracketScreen('tonightsDraw', 'Tonight’s Draw'),
 		isClearOfRing: true,
 	},
 	winnersBracket: {
-		draw: (tournament) => <Bracket tournament={tournament} bracketName="winners" />,
+		draw: drawBracketScreen('winnersBracket'),
 		isClearOfRing: true,
 	},
 	losersBracket: {
-		draw: (tournament) => <Bracket tournament={tournament} bracketName="losers" />,
+		draw: drawBracketScreen('losersBracket'),
 		isClearOfRing: true,
 	},
 	champion: {

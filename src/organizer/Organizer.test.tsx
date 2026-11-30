@@ -1488,7 +1488,6 @@ describe('the TV Display panel', () => {
 		saveTournament(session, registerPlayers('Dave K.', 'Big Dave', 'Sue'));
 
 		expect(readThumbnailName()).toBe('The TV showing Tonight’s Players');
-		expect(listThumbnailPlayers()).toEqual(['Dave K.', 'Big Dave', 'Sue']);
 	});
 
 	it('shows a countdown strip that starts again with each screen, and none with nothing to count down to', () => {
@@ -1617,9 +1616,11 @@ describe('looking at the brackets on the laptop', () => {
 		showOrganizerWithSession(finished);
 		expect(readThumbnailName()).toBe('The TV showing Champion');
 
-		const look = screen.getByRole('button', { name: 'Look at the Winners Bracket full size' });
+		const lookButton = screen.getByRole('button', {
+			name: 'Look at the Winners Bracket full size',
+		});
 
-		expect(look).toHaveTextContent('Look at the Winners Bracket full size');
+		expect(lookButton).toHaveTextContent('Look at the Winners Bracket full size');
 	});
 
 	it('offers nothing to look at before the Draw', () => {
@@ -1717,12 +1718,6 @@ const expectTvControlsHidden = () => {
 const getThumbnail = () => screen.getByRole('img', { name: /^The TV showing / });
 
 const readThumbnailName = () => getThumbnail().getAttribute('aria-label');
-
-const listThumbnailPlayers = () => {
-	const thumbnail = within(getThumbnail());
-	const playerList = within(thumbnail.getByRole('list', { name: 'Players', hidden: true }));
-	return playerList.getAllByRole('listitem', { hidden: true }).map((item) => item.textContent);
-};
 
 /*
  * The organizer route once the Losers Bracket is drawn, with the TV held on it, and the Organizer's

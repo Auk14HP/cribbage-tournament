@@ -34,11 +34,19 @@ export const tvScreenBrackets: Record<TvScreen, BracketName | undefined> = {
 	champion: undefined,
 };
 
-// The one screen the TV shows in each phase before Start.
-const phaseScreens: Partial<Record<Phase, TvScreen>> = {
+// The one screen the TV shows in each phase before Start; from Start it cycles its screens.
+const phaseScreens: Record<Phase, TvScreen | undefined> = {
 	registration: 'tonightsPlayers',
 	houseRules: 'houseRules',
 	drawShown: 'tonightsDraw',
+	inProgress: undefined,
+	finished: undefined,
+};
+
+// The screen the TV shows each bracket on once Started.
+const bracketScreens: Record<BracketName, StartedTvScreen> = {
+	winners: 'winnersBracket',
+	losers: 'losersBracket',
 };
 
 /*
@@ -47,14 +55,14 @@ const phaseScreens: Partial<Record<Phase, TvScreen>> = {
  * there once it is drawn. None before Start, when the TV shows each phase's one screen.
  */
 export const listTvScreens = (tournament: Tournament): readonly StartedTvScreen[] => {
-	const bracketScreens = listDrawnBrackets(tournament).map(
-		(bracketName): StartedTvScreen => `${bracketName}Bracket`,
+	const drawnScreens = listDrawnBrackets(tournament).map(
+		(bracketName) => bracketScreens[bracketName],
 	);
 	switch (tournament.phase) {
 		case 'inProgress':
-			return bracketScreens;
+			return drawnScreens;
 		case 'finished':
-			return ['champion', ...bracketScreens];
+			return ['champion', ...drawnScreens];
 		default:
 			return [];
 	}
@@ -97,10 +105,11 @@ export interface TvScreenOnShow {
  * screen it started from.
  */
 export const findTvScreenOnShow = (tournament: Tournament, now: number): TvScreenOnShow => {
-	const screens = listTvScreens(tournament);
-	if (screens.length === 0) {
-		return { screen: phaseScreens[tournament.phase]! };
+	const phaseScreen = phaseScreens[tournament.phase];
+	if (phaseScreen) {
+		return { screen: phaseScreen };
 	}
+	const screens = listTvScreens(tournament);
 	if (tournament.tvChoice !== 'auto') {
 		return { screen: tournament.tvChoice };
 	}
