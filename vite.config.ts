@@ -38,7 +38,7 @@ export default defineConfig(({ command, isPreview }) => ({
 		 * `npm run screens`, not Vitest.
 		 */
 		exclude: [...configDefaults.exclude, 'e2e/**', 'screens/**'],
-		setupFiles: ['src/failOnConsoleOutput.ts'],
+		setupFiles: ['src/failOnConsoleOutput.ts', 'src/jsdomStandIns.ts'],
 		// Every spy is put back after its test, even one whose assertion failed.
 		restoreMocks: true,
 	},
