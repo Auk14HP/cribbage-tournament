@@ -126,13 +126,20 @@ export const register = async (user: User, name: string) => {
 	await user.type(screen.getByLabelText('Player name'), `${name}{Enter}`);
 };
 
-// A Player's name in their cell in the Players grid, as their Rename button names them.
+// What a Player's Rename button is named before their name: "Rename Dave K.".
+const renameLabel = /^Rename /;
+
+/*
+ * The name shown in a Player's cell in the Players grid. Their Rename button says which name to
+ * look for, and finding it as the cell's text fails if the cell shows any other.
+ */
 const readPlayerName = (cell: HTMLElement) => {
-	const renameButton = within(cell).getByRole('button', { name: /^Rename / });
-	return renameButton.getAttribute('aria-label')!.replace(/^Rename /, '');
+	const renameButton = within(cell).getByRole('button', { name: renameLabel });
+	const name = renameButton.getAttribute('aria-label')!.replace(renameLabel, '');
+	return within(cell).getByText(name).textContent;
 };
 
-// Each Player registered, in the Players grid's order.
+// The name shown for each Player registered, in the Players grid's order.
 export const listPlayerNames = () =>
 	within(screen.getByRole('list', { name: 'Players' }))
 		.queryAllByRole('listitem')
