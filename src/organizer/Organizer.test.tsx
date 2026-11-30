@@ -17,10 +17,7 @@ import {
 	chooseTvScreen,
 	getChampions,
 	getMatchesOnBoards,
-	makeDraw,
 	recordForfeit,
-	setBoardCount as setBoardCountOn,
-	showHouseRules as showHouseRulesOn,
 	start,
 	tournamentVersion,
 	type BracketName,
@@ -31,7 +28,6 @@ import {
 import {
 	expectOk,
 	hasBothPlayersKnown,
-	playDrawStaying,
 	playIntoLosersBracket,
 	recordWin as recordWinOn,
 	registerPlayers,
@@ -1487,40 +1483,12 @@ describe('the organizer route', () => {
 });
 
 describe('the TV Display panel', () => {
-	it('shows a thumbnail of the screen the TV shows, named, on every phase', () => {
-		vi.useFakeTimers();
+	it('shows a thumbnail of the screen the TV shows, named for it', () => {
 		const session = showOrganizerWithSession();
-		const registered = registerPlayers('Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev');
-		saveTournament(session, registered);
+		saveTournament(session, registerPlayers('Dave K.', 'Big Dave', 'Sue'));
+
 		expect(readThumbnailName()).toBe('The TV showing Tonight’s Players');
-		expect(listThumbnailPlayers()).toEqual(['Dave K.', 'Big Dave', 'Sue', 'Ann', 'Joe', 'Bev']);
-
-		const withBoards = expectOk(setBoardCountOn(registered, '3'));
-		const onHouseRules = expectOk(showHouseRulesOn(withBoards));
-		saveTournament(session, onHouseRules);
-		expect(readThumbnailName()).toBe('The TV showing House Rules');
-		expect(readThumbnailHeading()).toBe('House Rules');
-
-		const seededRandom = createSeededRandom(1);
-		const drawn = expectOk(makeDraw(onHouseRules, seededRandom));
-		saveTournament(session, drawn);
-		expect(readThumbnailName()).toBe('The TV showing Tonight’s Draw');
-		expect(readThumbnailHeading()).toBe('Tonight’s Draw');
-
-		const started = expectOk(start(drawn));
-		const intoLosersBracket = playDrawStaying(started);
-		saveTournament(session, intoLosersBracket);
-		expect(readThumbnailName()).toBe('The TV showing Winners Bracket');
-		expect(readThumbnailHeading()).toBe('Winners Bracket');
-		waitSeconds(19);
-		expect(readThumbnailHeading()).toBe('Winners Bracket');
-		waitSeconds(1);
-		expect(readThumbnailName()).toBe('The TV showing Losers Bracket');
-		expect(readThumbnailHeading()).toBe('Losers Bracket');
-
-		saveTournament(session, playToTheEnd(intoLosersBracket));
-		expect(readThumbnailName()).toBe('The TV showing Champion');
-		expect(readThumbnailHeading()).toBe('Tonight’s Champions');
+		expect(listThumbnailPlayers()).toEqual(['Dave K.', 'Big Dave', 'Sue']);
 	});
 
 	it('shows a countdown strip that starts again with each screen, and none with nothing to count down to', () => {
@@ -1644,6 +1612,16 @@ describe('looking at the brackets on the laptop', () => {
 		expect(readPeekedBracketHeading()).toBe('Winners Bracket');
 	});
 
+	it('names the Winners Bracket in the thumbnail’s hint while the TV shows the Champion screen', () => {
+		const finished = playToTheEnd(playIntoLosersBracket());
+		showOrganizerWithSession(finished);
+		expect(readThumbnailName()).toBe('The TV showing Champion');
+
+		const look = screen.getByRole('button', { name: 'Look at the Winners Bracket full size' });
+
+		expect(look).toHaveTextContent('Look at the Winners Bracket full size');
+	});
+
 	it('offers nothing to look at before the Draw', () => {
 		showOrganizerWithSession(registerPlayers('Dave K.', 'Big Dave'));
 
@@ -1739,15 +1717,6 @@ const expectTvControlsHidden = () => {
 const getThumbnail = () => screen.getByRole('img', { name: /^The TV showing / });
 
 const readThumbnailName = () => getThumbnail().getAttribute('aria-label');
-
-/*
- * The thumbnail is a picture, hidden from assistive technology, so its heading
- * is found among hidden ones.
- */
-const readThumbnailHeading = () => {
-	const thumbnail = within(getThumbnail());
-	return thumbnail.getByRole('heading', { level: 1, hidden: true }).textContent;
-};
 
 const listThumbnailPlayers = () => {
 	const thumbnail = within(getThumbnail());

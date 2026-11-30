@@ -4,8 +4,8 @@
  * callers read it: CODING_STANDARDS.md, "The Tournament core".
  *
  * Callers import the core from here. Its files, each holding one concept, import only from the
- * files above them in this list, so they never import in a cycle: types, tvTheme, tvScreen,
- * bracket, registration, houseRules, seating, draw, results, views.
+ * files above them in this list, so they never import in a cycle: types, tvTheme, bracket,
+ * tvScreen, registration, houseRules, seating, draw, results, views.
  */
 export {
 	createTournament,
@@ -24,6 +24,7 @@ export {
 	type Player,
 	type PlayerId,
 	type Random,
+	type StartedTvScreen,
 	type StayingAnswer,
 	type Tournament,
 	type TvChoice,
@@ -37,10 +38,11 @@ export {
 	findTvScreenOnShow,
 	listTvScreens,
 	restartTvCycleIfDue,
+	tvScreenBrackets,
 	tvScreenNames,
 	type TvScreenOnShow,
 } from './tvScreen';
-export { getMatchKey, hasLostIn } from './bracket';
+export { getMatchKey, hasLostIn, listDrawnBrackets } from './bracket';
 export {
 	clearHomeBoard,
 	registerPlayer,

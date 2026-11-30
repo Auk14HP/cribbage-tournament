@@ -9,15 +9,14 @@ import { findTvScreenOnShow, type Tournament, type TvScreenOnShow } from '../tou
 export const tvFrame = '[container-type:size]';
 
 /*
- * Returns the screen the TV has on show, worked out from the Tournament and the clock, or
- * undefined before Start. On Auto it looks at the clock again the moment the screen's time is up,
- * so the next screen shows.
+ * Returns the screen the TV has on show, worked out from the Tournament and the clock. On Auto it
+ * looks at the clock again the moment the screen's time is up, so the next screen shows.
  */
-export const useTvScreenOnShow = (tournament: Tournament): TvScreenOnShow | undefined => {
+export const useTvScreenOnShow = (tournament: Tournament): TvScreenOnShow => {
 	// The time the screen on show was last worked out at.
 	const [now, setNow] = useState(() => Date.now());
 	const onShow = findTvScreenOnShow(tournament, now);
-	const secondsLeft = onShow?.secondsLeft;
+	const { secondsLeft } = onShow;
 	const screenEnd = secondsLeft === undefined ? undefined : now + secondsLeft * 1000;
 	useEffect(() => {
 		if (screenEnd === undefined) {
@@ -46,9 +45,9 @@ export interface Countdown {
  */
 export const describeCountdown = (
 	tournament: Tournament,
-	onShow: TvScreenOnShow | undefined,
+	onShow: TvScreenOnShow,
 ): Countdown | undefined =>
-	onShow?.secondsLeft === undefined
+	onShow.secondsLeft === undefined
 		? undefined
 		: {
 				key: `${tournament.tvCycleStart?.time} ${onShow.screen}`,

@@ -7,14 +7,14 @@ import {
 } from '../display/tvScreenOnShow';
 import {
 	chooseTvScreen,
-	getBracketPicture,
+	listDrawnBrackets,
 	listTvScreens,
 	setScreenSeconds,
+	tvScreenBrackets,
 	tvScreenNames,
 	type BracketName,
 	type Tournament,
 	type TvChoice,
-	type TvScreenOnShow,
 } from '../tournament';
 import { BracketPeek } from './BracketPeek';
 import { panel } from './classes';
@@ -56,10 +56,14 @@ export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply
 	 * whichever tab the Organizer picks.
 	 */
 	const [peekedBracket, setPeekedBracket] = useState<BracketName>();
-	// From the Draw on there is a Winners Bracket to look at.
-	const hasBrackets = getBracketPicture(tournament, 'winners') !== undefined;
+	const hasBrackets = listDrawnBrackets(tournament).length > 0;
+	/*
+	 * The bracket to look at first: the one on show, or the Winners Bracket while the screen on
+	 * show holds none.
+	 */
+	const bracketOnShow = tvScreenBrackets[onShow.screen] ?? 'winners';
 	const lookAtBrackets = () => {
-		setPeekedBracket(findBracketOnShow(onShow));
+		setPeekedBracket(bracketOnShow);
 		bracketPeek.current?.showModal();
 	};
 	return (
@@ -78,7 +82,7 @@ export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply
 				<TvThumbnail
 					tournament={tournament}
 					onShow={onShow}
-					bracketOnShow={findBracketOnShow(onShow)}
+					bracketOnShow={bracketOnShow}
 					onLook={hasBrackets ? lookAtBrackets : undefined}
 				/>
 				{/*
@@ -156,13 +160,6 @@ export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply
 		</section>
 	);
 };
-
-/*
- * Returns the bracket to look at first: the Losers Bracket while the TV shows it, the Winners
- * Bracket otherwise, whether the TV shows that or another screen.
- */
-const findBracketOnShow = (onShow: TvScreenOnShow | undefined): BracketName =>
-	onShow?.screen === 'losersBracket' ? 'losers' : 'winners';
 
 // A magnifying glass, drawn in the text's colour beside the words it goes with.
 const MagnifierIcon = () => (

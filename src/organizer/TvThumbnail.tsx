@@ -3,23 +3,11 @@ import { TvThemePage } from '../display/TvThemePage';
 import {
 	tvScreenNames,
 	type BracketName,
-	type Phase,
 	type Tournament,
 	type TvScreenOnShow,
 } from '../tournament';
 import { bracketTitles } from '../wording';
 import { tvPicture } from './classes';
-
-// The names the Organizer knows the TV's screens by before Start, each its phase's only screen.
-const phaseScreenNames: Partial<Record<Phase, string>> = {
-	registration: 'Tonight’s Players',
-	houseRules: 'House Rules',
-	drawShown: 'Tonight’s Draw',
-};
-
-// Returns the name of the TV's screen: the phase's own before Start, the one on show from Start.
-const nameTvScreen = (tournament: Tournament, onShow: TvScreenOnShow | undefined) =>
-	onShow ? tvScreenNames[onShow.screen] : phaseScreenNames[tournament.phase];
 
 /*
  * The TV screen on show, drawn as the TV draws it, scaled down to a 16:9 box the panel's width:
@@ -28,8 +16,8 @@ const nameTvScreen = (tournament: Tournament, onShow: TvScreenOnShow | undefined
  * session's random source, so they never use up the Draw's numbers. A picture, named for the
  * screen, so what it holds isn't read out among the Organizer's own lists and headings. The
  * countdown ring is left off: the strip beneath stands in for it. Once there are brackets to look
- * at, a button covers the picture: pressing it opens them full size, starting from the bracket on
- * show, and under the pointer or the keyboard's focus it says so.
+ * at, a button covers the picture: pressing it opens them full size, starting from the bracket
+ * given, and under the pointer or the keyboard's focus it says so, naming that bracket.
  */
 export const TvThumbnail = ({
 	tournament,
@@ -38,38 +26,41 @@ export const TvThumbnail = ({
 	onLook,
 }: {
 	tournament: Tournament;
-	onShow: TvScreenOnShow | undefined;
+	onShow: TvScreenOnShow;
 	bracketOnShow: BracketName;
 	onLook: (() => void) | undefined;
-}) => (
-	<div data-testid="tv thumbnail" className="relative">
-		<div
-			role="img"
-			aria-label={`The TV showing ${nameTvScreen(tournament, onShow)}`}
-			className={`border-line w-full rounded-lg border ${tvPicture.frame}`}
-		>
-			<TvThemePage tournament={tournament} isMoving={false} className="h-full" isHidden>
-				<TvScreenView tournament={tournament} onShow={onShow} random={Math.random} />
-			</TvThemePage>
-		</div>
-		{onLook && (
-			<button
-				type="button"
-				onClick={onLook}
-				aria-label={`Look at the ${bracketTitles[bracketOnShow]} full size`}
-				className="group absolute inset-0 cursor-zoom-in rounded-lg"
+}) => {
+	const lookLabel = `Look at the ${bracketTitles[bracketOnShow]} full size`;
+	return (
+		<div data-testid="tv thumbnail" className="relative">
+			<div
+				role="img"
+				aria-label={`The TV showing ${tvScreenNames[onShow.screen]}`}
+				className={`border-line w-full rounded-lg border ${tvPicture.frame}`}
 			>
-				{/*
-				 * The hint darkens the TV picture beneath it and is written in white on it, as the
-				 * TV's own colours are, the same in every theme.
-				 */}
-				<span
-					aria-hidden
-					className="grid h-full place-items-center rounded-lg bg-black/60 font-sans font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+				<TvThemePage tournament={tournament} isMoving={false} className="h-full" isHidden>
+					<TvScreenView tournament={tournament} onShow={onShow} random={Math.random} />
+				</TvThemePage>
+			</div>
+			{onLook && (
+				<button
+					type="button"
+					onClick={onLook}
+					aria-label={lookLabel}
+					className="group absolute inset-0 cursor-zoom-in rounded-lg"
 				>
-					Look at it full size
-				</span>
-			</button>
-		)}
-	</div>
-);
+					{/*
+					 * The hint darkens the TV picture beneath it and is written in white on it,
+					 * as the TV's own colours are, the same in every theme.
+					 */}
+					<span
+						aria-hidden
+						className="grid h-full place-items-center rounded-lg bg-black/60 font-sans font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+					>
+						{lookLabel}
+					</span>
+				</button>
+			)}
+		</div>
+	);
+};

@@ -38,6 +38,15 @@ export const getDraw = (tournament: Tournament, bracket: BracketName): Draw | un
 	bracket === 'winners' ? tournament.winnersDraw : (tournament.losersDraw ?? undefined);
 
 /*
+ * Returns the brackets drawn so far: none before the Draw, the Winners Bracket from it, and the
+ * Losers Bracket too once it has a Draw of its own.
+ */
+export const listDrawnBrackets = (tournament: Tournament): readonly BracketName[] => {
+	const bracketNames: readonly BracketName[] = ['winners', 'losers'];
+	return bracketNames.filter((bracketName) => getDraw(tournament, bracketName) !== undefined);
+};
+
+/*
  * Counts a bracket's Rounds: twice as many Players as its Draw has places, halving each Round to
  * the final, so 0 before its Draw is made or when no Losers Bracket is played.
  */
