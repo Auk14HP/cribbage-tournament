@@ -98,15 +98,18 @@ export interface BoardTaken {
  */
 export type Phase = 'registration' | 'houseRules' | 'drawShown' | 'inProgress' | 'finished';
 
-// A screen the TV cycles through once Started.
-export type TvScreen = 'winnersBracket' | 'losersBracket' | 'champion';
+// A screen the TV cycles through once Started, and which the Organizer can hold on it.
+export type StartedTvScreen = 'winnersBracket' | 'losersBracket' | 'champion';
+
+// A page the TV shows: before Start each phase's one screen, from Start the screens it cycles.
+export type TvScreen = 'tonightsPlayers' | 'houseRules' | 'tonightsDraw' | StartedTvScreen;
 
 /*
  * auto: the TV cycles the current phase's screens, each for the Tournament's
  * screenSeconds. Otherwise the Held screen: the screen the Organizer has chosen, which the
  * TV shows until they choose Auto.
  */
-export type TvChoice = 'auto' | TvScreen;
+export type TvChoice = 'auto' | StartedTvScreen;
 
 /*
  * A TV Theme: Classic, the TV's plain black look, or one of the months'.
@@ -120,7 +123,7 @@ export type TvTheme = 'classic' | 'christmas';
  */
 export interface TvCycleStart {
 	readonly time: number;
-	readonly screen: TvScreen;
+	readonly screen: StartedTvScreen;
 }
 
 export interface Tournament {

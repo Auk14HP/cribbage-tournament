@@ -5,50 +5,81 @@
  * window, or a thumbnail on the laptop.
  */
 import type { ReactNode } from 'react';
-import type { Random, Tournament, TvScreen, TvScreenOnShow } from '../tournament';
+import {
+	tvScreenBrackets,
+	type Random,
+	type Tournament,
+	type TvScreen,
+	type TvScreenOnShow,
+} from '../tournament';
 import { Bracket } from './Bracket';
 import { Champion } from './Champion';
 import { HouseRules } from './HouseRules';
 import { Players } from './Players';
 import { countdownRing } from './tvScreenOnShow';
 
-// Each screen the TV shows once Started.
-const tvScreens: Record<TvScreen, (tournament: Tournament) => ReactNode> = {
-	winnersBracket: (tournament) => <Bracket tournament={tournament} bracketName="winners" />,
-	losersBracket: (tournament) => <Bracket tournament={tournament} bracketName="losers" />,
-	champion: (tournament) => <Champion tournament={tournament} />,
-};
+/*
+ * Returns how to draw a screen that holds a bracket: the bracket the core says it holds, under the
+ * heading given, or the bracket's own title.
+ */
+const drawBracketScreen =
+	(screen: TvScreen, heading?: string) =>
+	(tournament: Tournament): ReactNode => {
+		const bracketName = tvScreenBrackets[screen];
+		return (
+			bracketName && (
+				<Bracket tournament={tournament} bracketName={bracketName} heading={heading} />
+			)
+		);
+	};
 
 /*
- * The screen the TV shows for the Tournament's phase: before Start the phase's own screen, from
- * Start the screen on show. Fun Facts are chosen with the random source given.
+ * Each screen's picture, and whether it keeps clear of the countdown ring's strip: every screen
+ * from Tonight's Draw on does, ring or not, so the bracket doesn't shift at Start and holding a
+ * screen doesn't shift it.
  */
+const pictures: Record<
+	TvScreen,
+	{ draw: (tournament: Tournament, random: Random) => ReactNode; isClearOfRing: boolean }
+> = {
+	tonightsPlayers: {
+		draw: (tournament, random) => <Players tournament={tournament} random={random} />,
+		isClearOfRing: false,
+	},
+	houseRules: {
+		draw: (tournament) => <HouseRules tournament={tournament} />,
+		isClearOfRing: false,
+	},
+	// The Winners Bracket as the Draw stands, until Start.
+	tonightsDraw: {
+		draw: drawBracketScreen('tonightsDraw', 'Tonight’s Draw'),
+		isClearOfRing: true,
+	},
+	winnersBracket: {
+		draw: drawBracketScreen('winnersBracket'),
+		isClearOfRing: true,
+	},
+	losersBracket: {
+		draw: drawBracketScreen('losersBracket'),
+		isClearOfRing: true,
+	},
+	champion: {
+		draw: (tournament) => <Champion tournament={tournament} />,
+		isClearOfRing: true,
+	},
+};
+
+// The screen the TV has on show. Fun Facts are chosen with the random source given.
 export const TvScreenView = ({
 	tournament,
 	onShow,
 	random,
 }: {
 	tournament: Tournament;
-	onShow: TvScreenOnShow | undefined;
+	onShow: TvScreenOnShow;
 	random: Random;
 }) => {
-	if (tournament.phase === 'registration') {
-		return <Players tournament={tournament} random={random} />;
-	}
-	if (tournament.phase === 'houseRules') {
-		return <HouseRules tournament={tournament} />;
-	}
-	/*
-	 * From Tonight's Draw on, every screen keeps clear of the countdown ring's strip, ring or not,
-	 * so the bracket doesn't shift at Start and holding a screen doesn't shift it.
-	 */
-	return (
-		<div className={countdownRing.clearance}>
-			{/* Tonight's Draw: the Winners Bracket as the Draw stands, until Start. */}
-			{tournament.phase === 'drawShown' && (
-				<Bracket tournament={tournament} bracketName="winners" heading="Tonight’s Draw" />
-			)}
-			{onShow && tvScreens[onShow.screen](tournament)}
-		</div>
-	);
+	const { draw, isClearOfRing } = pictures[onShow.screen];
+	const picture = draw(tournament, random);
+	return isClearOfRing ? <div className={countdownRing.clearance}>{picture}</div> : picture;
 };

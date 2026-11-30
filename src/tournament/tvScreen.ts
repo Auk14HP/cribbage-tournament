@@ -1,31 +1,68 @@
 /*
- * What the TV shows once Started: the screens of the current phase, and the Organizer's choice
- * of Auto or a Held screen.
+ * What the TV shows: each phase's screens, and from Start the Organizer's choice of Auto or a
+ * Held screen.
  */
 import type { Result } from '../result';
-import type { Tournament, TvChoice, TvCycleStart, TvScreen } from './types';
+import { listDrawnBrackets } from './bracket';
+import type {
+	BracketName,
+	Phase,
+	StartedTvScreen,
+	Tournament,
+	TvChoice,
+	TvCycleStart,
+	TvScreen,
+} from './types';
 
 // The names the Organizer knows each screen by.
 export const tvScreenNames: Record<TvScreen, string> = {
+	tonightsPlayers: 'Tonight’s Players',
+	houseRules: 'House Rules',
+	tonightsDraw: 'Tonight’s Draw',
 	winnersBracket: 'Winners Bracket',
 	losersBracket: 'Losers Bracket',
 	champion: 'Champion',
 };
 
+// The bracket each screen holds, if any: Tonight's Draw is the Winners Bracket as drawn.
+export const tvScreenBrackets: Record<TvScreen, BracketName | undefined> = {
+	tonightsPlayers: undefined,
+	houseRules: undefined,
+	tonightsDraw: 'winners',
+	winnersBracket: 'winners',
+	losersBracket: 'losers',
+	champion: undefined,
+};
+
+// The one screen the TV shows in each phase before Start; from Start it cycles its screens.
+const phaseScreens: Record<Phase, TvScreen | undefined> = {
+	registration: 'tonightsPlayers',
+	houseRules: 'houseRules',
+	drawShown: 'tonightsDraw',
+	inProgress: undefined,
+	finished: undefined,
+};
+
+// The screen the TV shows each bracket on once Started.
+const bracketScreens: Record<BracketName, StartedTvScreen> = {
+	winners: 'winnersBracket',
+	losers: 'losersBracket',
+};
+
 /*
  * Returns the screens the TV cycles through on Auto, in the order it shows them: during play the
  * brackets; once finished the champions first, then the brackets. The Losers Bracket's screen is
- * there once it is drawn. None before Start, when the TV shows its own screens.
+ * there once it is drawn. None before Start, when the TV shows each phase's one screen.
  */
-export const listTvScreens = (tournament: Tournament): readonly TvScreen[] => {
-	const bracketScreens: TvScreen[] = tournament.losersDraw
-		? ['winnersBracket', 'losersBracket']
-		: ['winnersBracket'];
+export const listTvScreens = (tournament: Tournament): readonly StartedTvScreen[] => {
+	const drawnScreens = listDrawnBrackets(tournament).map(
+		(bracketName) => bracketScreens[bracketName],
+	);
 	switch (tournament.phase) {
 		case 'inProgress':
-			return bracketScreens;
+			return drawnScreens;
 		case 'finished':
-			return ['champion', ...bracketScreens];
+			return ['champion', ...drawnScreens];
 		default:
 			return [];
 	}
@@ -63,18 +100,16 @@ export interface TvScreenOnShow {
 
 /*
  * Returns the screen the TV has on show at the given time, in milliseconds since 1970 as
- * Date.now() gives, or undefined before Start, when the TV shows its own screens. On Auto the
- * cycle runs from the Tournament's cycle start: each screen in turn, each for the seconds per TV
- * screen, from the screen it started from.
+ * Date.now() gives. Before Start it is the phase's one screen. On Auto the cycle runs from the
+ * Tournament's cycle start: each screen in turn, each for the seconds per TV screen, from the
+ * screen it started from.
  */
-export const findTvScreenOnShow = (
-	tournament: Tournament,
-	now: number,
-): TvScreenOnShow | undefined => {
-	const screens = listTvScreens(tournament);
-	if (screens.length === 0) {
-		return undefined;
+export const findTvScreenOnShow = (tournament: Tournament, now: number): TvScreenOnShow => {
+	const phaseScreen = phaseScreens[tournament.phase];
+	if (phaseScreen) {
+		return { screen: phaseScreen };
 	}
+	const screens = listTvScreens(tournament);
 	if (tournament.tvChoice !== 'auto') {
 		return { screen: tournament.tvChoice };
 	}
@@ -126,7 +161,7 @@ export const restartTvCycleIfDue = ({
 	now: number;
 }): Tournament => {
 	const screens = listTvScreens(after);
-	const restartFrom = (screen: TvScreen): Tournament => ({
+	const restartFrom = (screen: StartedTvScreen): Tournament => ({
 		...after,
 		tvCycleStart: { time: now, screen } satisfies TvCycleStart,
 	});
@@ -140,8 +175,10 @@ export const restartTvCycleIfDue = ({
 		return restartFrom(before.tvChoice);
 	}
 	if (before.screenSeconds !== after.screenSeconds) {
+		// Before Start there is no cycle to start again.
 		const onShow = findTvScreenOnShow(before, now);
-		return onShow ? restartFrom(onShow.screen) : after;
+		const cycledScreen = screens.find((screen) => screen === onShow.screen);
+		return cycledScreen ? restartFrom(cycledScreen) : after;
 	}
 	return after;
 };

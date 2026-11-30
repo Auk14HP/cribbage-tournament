@@ -2,7 +2,7 @@ import { useId, useRef, type KeyboardEvent, type RefObject } from 'react';
 import { Bracket } from '../display/Bracket';
 import { countdownRing } from '../display/tvScreenOnShow';
 import { TvThemePage } from '../display/TvThemePage';
-import { getBracketPicture, type BracketName, type Tournament } from '../tournament';
+import { listDrawnBrackets, type BracketName, type Tournament } from '../tournament';
 import { bracketTitles } from '../wording';
 import { tvPicture } from './classes';
 
@@ -28,7 +28,7 @@ export const BracketPeek = ({
 	const panelId = `${idPrefix}-panel`;
 	// Returns the id of a bracket's tab, which names the panel it shows.
 	const makeTabId = (name: BracketName) => `${idPrefix}-${name}`;
-	const bracketNames = listBracketNames(tournament);
+	const bracketNames = listDrawnBrackets(tournament);
 	/*
 	 * The arrow keys move between the tabs, choosing each as they reach it,
 	 * as between radio buttons.
@@ -147,13 +147,6 @@ const BracketTab = ({
 		{bracketTitles[bracketName]}
 	</button>
 );
-
-/*
- * Returns the brackets drawn so far: the Winners Bracket from the Draw, and the
- * Losers Bracket once it has one.
- */
-const listBracketNames = (tournament: Tournament): BracketName[] =>
-	getBracketPicture(tournament, 'losers') ? ['winners', 'losers'] : ['winners'];
 
 // How far each arrow key moves along the tabs.
 const tabSteps: Partial<Record<string, number>> = {

@@ -11,8 +11,8 @@ import tseslint from 'typescript-eslint';
 const coreFiles = [
 	'types',
 	'tvTheme',
-	'tvScreen',
 	'bracket',
+	'tvScreen',
 	'registration',
 	'houseRules',
 	'seating',
