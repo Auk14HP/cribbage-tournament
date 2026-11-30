@@ -12,16 +12,34 @@ import {
 	waitSeconds,
 } from '../screenTestHelpers';
 import { createLocalStorageStore } from '../storage';
-import { createOrganizerSession, type OrganizerSession } from './organizerSession';
+import type { OrganizerSession } from './organizerSession';
+import {
+	answerDialog,
+	clickButton,
+	createSession,
+	enterNumber,
+	getRefusalIn,
+	listButtonNames,
+	listMatchTileTexts,
+	listMatchTiles,
+	listPlayerNames,
+	listWinnerNames,
+	playMatches,
+	playToTheEnd,
+	readHouseRulesShown,
+	readPlayerCount,
+	recordWin,
+	register,
+	setBoardCount,
+	typeNumber,
+	type User,
+} from './organizerTestHelpers';
 import {
 	chooseTvScreen,
 	getChampions,
-	getMatchesOnBoards,
 	recordForfeit,
 	start,
-	tournamentVersion,
 	type BracketName,
-	type MatchOnBoard,
 	type Player,
 	type Tournament,
 } from '../tournament';
@@ -33,12 +51,10 @@ import {
 	registerPlayers,
 	setUpDraw,
 } from '../tournament/testSetup';
-import { createSeededRandom } from '../seededRandom';
 import { setLaptopScheme } from '../jsdomStandIns';
 import { themeChoiceVersion, type ThemeChoice } from './themes';
 import { tvHeartbeatVersion, type TvHeartbeat } from '../tvHeartbeat';
 
-const key = 'organizer-test';
 const themeKey = 'organizer-theme-test';
 const heartbeatKey = 'organizer-heartbeat-test';
 
@@ -48,49 +64,14 @@ afterEach(() => {
 	localStorage.clear();
 });
 
-type User = ReturnType<typeof userEvent.setup>;
-
 const showOrganizer = () => {
 	showOrganizerWithSession();
 	return userEvent.setup();
 };
 
-const register = async (user: User, name: string) => {
-	await user.type(screen.getByLabelText('Player name'), `${name}{Enter}`);
-};
-
-// Replaces the number in its box, staying in the box, so nothing is saved yet.
-const typeNumber = async (user: User, label: string, number: string) => {
-	const box = screen.getByLabelText(label);
-	await user.clear(box);
-	await user.type(box, number);
-};
-
-// Types a number into its box and presses Enter, saving it as an Organizer would.
-const enterNumber = async (user: User, label: string, number: string) => {
-	await typeNumber(user, label, number);
-	await user.keyboard('{Enter}');
-};
-
-const setBoardCount = async (user: User, count: string) => {
-	await enterNumber(user, 'Number of Boards', count);
-};
-
-// Answers the open confirmation dialog by pressing one of its buttons.
-const answerDialog = async (user: User, button: string) => {
-	const dialog = within(screen.getByRole('dialog'));
-	await user.click(dialog.getByRole('button', { name: button }));
-};
-
 // Every refusal line holding a refusal, wherever it is on the screen.
 const listRefusalsShown = () =>
 	screen.getAllByRole('alert').filter((line) => line.textContent !== '');
-
-// A refusal shows beside the controls that caused it.
-const getRefusalIn = (section: string) =>
-	within(screen.getByRole('region', { name: section })).getByRole('alert');
-
-const clickButton = (user: User, name: string) => user.click(screen.getByRole('button', { name }));
 
 // Goes from registration to the House Rules step.
 const showHouseRules = async (user: User) => {
@@ -116,9 +97,6 @@ const makeTheDraw = async (user: User, names: string[], boards: string) => {
 	await confirmDraw(user);
 };
 
-// The line saying how many House Rules the TV shows: "2 of 4 on the TV".
-const readHouseRulesShown = () => screen.getByText(/^\d+ of \d+ on the TV$/).textContent;
-
 /*
  * Each House Rule card's tag, in order: "ON THE TV" for those shown, "NEXT" for
  * the next, '' for the rest.
@@ -133,13 +111,6 @@ const listHouseRuleTags = () => {
 // The House Rules step's main button, which shows the next House Rule on the TV.
 const findShowRuleButton = () =>
 	screen.getByRole('button', { name: /^Show rule \d on the TV$|^Every rule is on the TV$/ });
-
-/*
- * The tiles of every Match on a Board, bracket by bracket. Each recorded result re-renders them, so
- * they are looked up afresh each time.
- */
-const listMatchTiles = () =>
-	within(screen.getByRole('region', { name: 'Matches' })).getAllByRole('listitem');
 
 // The tiles of one bracket's Matches on a Board.
 const listMatchTilesIn = (bracketTitle: string) =>
@@ -174,19 +145,6 @@ const readRoundName = (tile: HTMLElement) =>
 const listBoardNumbers = (tiles: HTMLElement[]) =>
 	tiles.map((tile) => Number(tile.textContent!.match(/^Board (\d+)/)![1]));
 
-// The names on a Match tile's buttons: in Swap mode, its Players known.
-const listButtonNames = (tile: HTMLElement) =>
-	within(tile)
-		.queryAllByRole('button')
-		.map((b) => b.textContent!);
-
-// The names on a Match tile's winner buttons: both its Players, once it is being played.
-const listWinnerNames = (tile: HTMLElement) =>
-	listButtonNames(tile).filter((name) => name !== 'Forfeit');
-
-// What each Match tile reads, in the order shown.
-const listMatchTileTexts = () => listMatchTiles().map((tile) => tile.textContent);
-
 /*
  * The tile of the Match on a Board that a Player is in. Once the Match is played, its Forfeit
  * dialog names the Player too, so the tile may name them more than once.
@@ -208,9 +166,6 @@ const findSwapBanner = () => within(screen.getByRole('region', { name: 'Swap mod
 
 // Swap mode's banner, if it is showing.
 const querySwapBanner = () => screen.queryByRole('region', { name: 'Swap mode' });
-
-const recordWin = (user: User, tile: HTMLElement, winner: string) =>
-	user.click(within(tile).getByRole('button', { name: winner }));
 
 /*
  * Makes the Draw for 3 Players on 2 Boards, the session's seeded random seating Sue against Dave K.
@@ -269,20 +224,6 @@ const listTvChoices = () => {
 		.getAllByRole('radio')
 		.map((radio) => (radio as HTMLInputElement).labels![0].textContent);
 };
-
-/*
- * The running count of Players registered, in the Organizer's Players panel
- * rather than the TV's thumbnail.
- */
-const readPlayerCount = () => {
-	const playersPanel = within(screen.getByRole('region', { name: 'Players' }));
-	return playersPanel.getByText(/ registered$/).textContent;
-};
-
-const listPlayerNames = () =>
-	within(screen.getByRole('list', { name: 'Players' }))
-		.queryAllByRole('listitem')
-		.map((item) => item.querySelector('span')?.textContent);
 
 // A Player's cell in the Players grid, the one holding the Rename button that names them.
 const findPlayerCell = (name: string) => {
@@ -1607,12 +1548,7 @@ describe('looking at the brackets on the laptop', () => {
  * shuffles with a seeded random source, so a test that makes the Draw knows where each Player sits.
  */
 const showOrganizerWithSession = (saved?: Tournament): OrganizerSession => {
-	const store = createLocalStorageStore<Tournament>(key, tournamentVersion);
-	const random = createSeededRandom(1);
-	const session = createOrganizerSession({ store, now: Date.now, random });
-	if (saved) {
-		saveTournament(session, saved);
-	}
+	const session = createSession(saved);
 	render(
 		<Organizer
 			session={session}
@@ -1705,34 +1641,6 @@ const readPeekedBracketHeading = () => {
 	return bracketPanel.getByRole('heading', { level: 1 }).textContent;
 };
 
-// How playMatches plays: when it stops, which Matches it plays and how it records each.
-interface PlayMatchesOptions {
-	// Whether to stop: by default once the Tournament is finished.
-	readonly isDone?: (tournament: Tournament) => boolean;
-	// Whether a Match on a Board is one to play: by default any with both its Players known.
-	readonly isToPlay?: (matchOnBoard: MatchOnBoard) => boolean;
-	// Records a Match's result: by default its first-named Player wins and the loser leaves.
-	readonly recordResult?: (tournament: Tournament, matchOnBoard: MatchOnBoard) => Tournament;
-}
-
-// Plays the Matches on a Board one at a time, as the options say, until it is told to stop.
-const playMatches = (
-	playing: Tournament,
-	{
-		isDone = (tournament) => tournament.phase === 'finished',
-		isToPlay = hasBothPlayersKnown,
-		recordResult = (tournament, matchOnBoard) =>
-			recordWinOn(tournament, matchOnBoard, 'leaving'),
-	}: PlayMatchesOptions = {},
-): Tournament => {
-	let tournament = playing;
-	while (!isDone(tournament)) {
-		const nextMatch = getMatchesOnBoards(tournament).find(isToPlay)!;
-		tournament = recordResult(tournament, nextMatch);
-	}
-	return tournament;
-};
-
 /*
  * Plays every Match left, as playToTheEnd does, except that each Losers Bracket Match is won by
  * Forfeit: its second-named Player leaves. Returns the finished Tournament and each bracket's
@@ -1753,12 +1661,6 @@ const playToTheEndForfeitingLosersBracket = (playing: Tournament) => {
 	});
 	return { tournament, finals: finals as Record<BracketName, [string, string]> };
 };
-
-/*
- * Plays every Match left, the first-named Player winning each and every loser leaving, until both
- * brackets have their champion: the Tournament finished.
- */
-const playToTheEnd = (playing: Tournament): Tournament => playMatches(playing);
 
 // Plays only the Losers Bracket's Matches, as playToTheEnd does, until it has its champion.
 const playLosersBracketToItsChampion = (playing: Tournament): Tournament =>
