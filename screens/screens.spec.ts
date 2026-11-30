@@ -39,6 +39,8 @@ const isShownWithin = async (element: Locator, timeout: number) => {
  *   ... DRAW=1 START=1 LOSERS=1             and, every Player's first Match played with its loser
  *                                           staying, the Losers Bracket parked on the TV. Stops
  *                                           there.
+ *   ... DRAW=1 START=1 RESULTS=all HINT=1   and, the TV held on the Champion screen, the pointer
+ *                                           over the TV thumbnail, showing its hint
  *   ... DRAW=1 START=1 RESULTS=12 PEEK=1    and the brackets looked at on the laptop: the bracket
  *                                           on show, then the Losers Bracket's tab once it has one
  *   ... DRAW=1 START=1 RESULTS=3 FORFEIT=1  and the Forfeit dialog, then after that Forfeit
@@ -53,7 +55,8 @@ const isShownWithin = async (element: Locator, timeout: number) => {
  *                                           there.
  * Writes test-results/screens/organizer-<moment>.png and tv-<moment>.png for each moment
  * reached: registration, theme-menu, house-rules-two-shown, house-rules, draw, swap-picked,
- * swapped, started, results, losers-bracket, champion, peek, peek-losers, forfeit-dialog and
+ * swapped, started, results, losers-bracket, champion, champion-hint, peek, peek-losers,
+ * forfeit-dialog and
  * forfeit; and, with TV_CLOSED, test-results/screens/organizer-tv-closed.png. The organizer at
  * 1280×720, the TV at 1920×1080.
  */
@@ -190,6 +193,17 @@ test('screens', async ({ context, page: organizer }) => {
 	if ((await nextWinnerButton.count()) === 0) {
 		await tv.getByRole('heading', { name: /^Tonight’s Champions?$/ }).waitFor();
 		await shoot('champion');
+		if (process.env.HINT) {
+			// Held, so the thumbnail stays on the Champion screen under the pointer.
+			const choices = organizer.getByRole('group', { name: 'TV shows' });
+			await choices.getByText('Champion', { exact: true }).click();
+			const thumbnail = organizer.getByTestId('tv thumbnail');
+			await thumbnail.getByRole('button').hover();
+			// The hint fades in under the pointer, so it is shot once fully shown.
+			await expect(thumbnail.locator('span[aria-hidden]')).toHaveCSS('opacity', '1');
+			await shoot('champion-hint');
+			await organizer.mouse.move(0, 0);
+		}
 	}
 	if (process.env.PEEK) {
 		await organizer.getByRole('button', { name: 'Look at the brackets here' }).click();
