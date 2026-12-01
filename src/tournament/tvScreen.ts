@@ -176,8 +176,8 @@ export const restartTvCycleIfDue = ({
 	}
 	if (before.screenSeconds !== after.screenSeconds) {
 		// Before Start there is no cycle to start again.
-		const onShow = findTvScreenOnShow(before, now);
-		const cycledScreen = screens.find((screen) => screen === onShow.screen);
+		const screenOnShow = findTvScreenOnShow(before, now);
+		const cycledScreen = screens.find((screen) => screen === screenOnShow.screen);
 		return cycledScreen ? restartFrom(cycledScreen) : after;
 	}
 	return after;

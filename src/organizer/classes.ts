@@ -1,7 +1,5 @@
 // The organizer route's shared Tailwind classes: buttons, text boxes and dialogs.
 
-import { tvFrame } from '../display/tvScreenOnShow';
-
 /*
  * Every colour below is a theme colour (`src/style.css`), so each class reads well in
  * Light and in Dark. A button the Organizer can't use right now is faded, and doesn't
@@ -121,12 +119,3 @@ export const playerNameBox = {
  */
 export const pickedTag =
 	'absolute -top-1.5 right-2 rounded bg-highlight px-1 text-[0.625rem] leading-3 font-extrabold tracking-widest text-accent';
-
-/*
- * A TV screen drawn on the laptop: a 16:9 box, filled by the page it holds (TvThemePage), drawn in
- * the TV Theme rather than the Organizer screen's Theme, and the TV screen's frame, so every size
- * on the screen scales with the box.
- */
-export const tvPicture = {
-	frame: `aspect-video overflow-hidden font-sans ${tvFrame}`,
-};

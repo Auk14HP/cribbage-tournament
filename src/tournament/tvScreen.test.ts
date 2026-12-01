@@ -138,9 +138,9 @@ describe('the TV screen on show', () => {
 		['in progress', () => playIntoLosersBracket({ atSecond: 0 }), 'Winners Bracket'],
 		['finished', () => finishTwoPlayerTournament(), 'Champion'],
 	])('names the screen on show while %s', (_phase, setUp, name) => {
-		const onShow = findScreenOnShowAt(setUp(), { atSecond: 0 });
+		const screenOnShow = findScreenOnShowAt(setUp(), { atSecond: 0 });
 
-		expect(tvScreenNames[onShow.screen]).toBe(name);
+		expect(tvScreenNames[screenOnShow.screen]).toBe(name);
 	});
 
 	it('is the phase’s own screen before Start, with no countdown', () => {
@@ -280,10 +280,10 @@ describe('the TV screen on show', () => {
 		const playing: Tournament = { ...playDrawStaying(started), tvCycleStart: undefined };
 		const screenTime = { atSecond: 20 };
 
-		const onShow = findScreenOnShowAt(playing, { atSecond: 0 });
-		const onShowLater = findScreenOnShowAt(playing, screenTime);
+		const screenOnShow = findScreenOnShowAt(playing, { atSecond: 0 });
+		const screenOnShowLater = findScreenOnShowAt(playing, screenTime);
 
-		expect(onShowLater?.screen).not.toBe(onShow?.screen);
+		expect(screenOnShowLater?.screen).not.toBe(screenOnShow?.screen);
 	});
 
 	it('keeps its cycle through a command that changes none of its screens, choice or time', () => {
