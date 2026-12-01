@@ -45,9 +45,30 @@ The app solves these issues by displaying the Players, the current Matches, the 
 
 ## Screenshots
 
+Tonight's Players on the TV as they register, with a Fun Fact along the bottom:
+
+![The TV listing the 16 Players registered so far, with a Fun Fact along the bottom](docs/images/tv-registration.png)
+
+The House Rules, shown one at a time as the Organizer announces them:
+
+![The TV showing four numbered House Rules, the last one just shown](docs/images/tv-house-rules.png)
+
+Tonight's Draw, so each Player can find their Board:
+
 ![The TV showing Tonight's Draw as the Winners Bracket, each first Match with its Board](docs/images/tv-draw.png)
-![The TV showing the Winners Bracket, with each Match's Board](docs/images/tv-results.png)
-![The Organizer's screen while Matches are being played](docs/images/organizer-now-playing.png)
+
+The Winners Bracket during play, with the Board each Match is on:
+
+![The TV showing the Winners Bracket partway through, with each Match's Board](docs/images/tv-results.png)
+
+The Organizer screen while Matches are being played, with the TV Display panel on the right:
+
+![The Organizer screen in Dark, its Matches on their Boards and the TV Display panel's thumbnail of the TV](docs/images/organizer-now-playing.png)
+
+The Christmas TV Theme, December's look, on the finished Winners Bracket and the Champion screen:
+
+![The TV in the Christmas TV Theme, showing the finished Winners Bracket and its champion](docs/images/tv-christmas-bracket.png)
+![The TV in the Christmas TV Theme, showing the Champion screen for both brackets](docs/images/tv-christmas-champion.png)
 
 ## How I Built It
 
