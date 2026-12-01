@@ -1,8 +1,8 @@
 /*
- * The TV screen on show, drawn wherever it is wanted: on the TV itself and as the
+ * The TV screen on show, drawn wherever a TV picture wants it: on the TV itself and as the
  * Organizer's thumbnail of it. Sizes are in cqh and cqw, hundredths of the TV screen's frame
- * (a box with `tvFrame`), so the screen scales with whatever frame holds it: the TV's whole
- * window, or a thumbnail on the laptop.
+ * (see `TvPicture`), so the screen scales with whatever frame holds it: the TV's whole window, or
+ * a thumbnail on the laptop.
  */
 import type { ReactNode } from 'react';
 import {
@@ -16,7 +16,6 @@ import { Bracket } from './Bracket';
 import { Champion } from './Champion';
 import { HouseRules } from './HouseRules';
 import { Players } from './Players';
-import { countdownRing } from './tvScreenOnShow';
 
 /*
  * Returns how to draw a screen that holds a bracket: the bracket the core says it holds, under the
@@ -69,17 +68,22 @@ const pictures: Record<
 	},
 };
 
-// The screen the TV has on show. Fun Facts are chosen with the random source given.
+/*
+ * The screen the TV has on show. Fun Facts are chosen with the random source given. A screen that
+ * keeps clear of the countdown ring's strip is drawn inside the clearance given.
+ */
 export const TvScreenView = ({
 	tournament,
-	onShow,
+	screenOnShow,
 	random,
+	ringClearance,
 }: {
 	tournament: Tournament;
-	onShow: TvScreenOnShow;
+	screenOnShow: TvScreenOnShow;
 	random: Random;
+	ringClearance: string;
 }) => {
-	const { draw, isClearOfRing } = pictures[onShow.screen];
+	const { draw, isClearOfRing } = pictures[screenOnShow.screen];
 	const picture = draw(tournament, random);
-	return isClearOfRing ? <div className={countdownRing.clearance}>{picture}</div> : picture;
+	return isClearOfRing ? <div className={ringClearance}>{picture}</div> : picture;
 };

@@ -4,7 +4,7 @@ import {
 	useCountdownTimes,
 	useTvScreenOnShow,
 	type Countdown,
-} from '../display/tvScreenOnShow';
+} from '../tvScreenOnShow';
 import {
 	chooseTvScreen,
 	listDrawnBrackets,
@@ -29,7 +29,7 @@ import { TvThumbnail } from './TvThumbnail';
  */
 export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply: Apply }) => {
 	const [refusal, setRefusal] = useState('');
-	const onShow = useTvScreenOnShow(tournament);
+	const screenOnShow = useTvScreenOnShow(tournament);
 	const saveSeconds = (typed: string) => {
 		const reason = apply(setScreenSeconds(tournament, typed));
 		setRefusal(reason);
@@ -49,7 +49,7 @@ export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply
 	 * Auto, and no time to set.
 	 */
 	const hasScreensToCycle = screens.length > 1;
-	const countdown = describeCountdown(tournament, onShow);
+	const countdown = describeCountdown(tournament, screenOnShow);
 	const bracketPeek = useRef<HTMLDialogElement>(null);
 	/*
 	 * The bracket the dialog shows: the one on show when it opens, then
@@ -61,7 +61,7 @@ export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply
 	 * The bracket to look at first: the one on show, or the Winners Bracket while the screen on
 	 * show holds none.
 	 */
-	const bracketToLookAt = tvScreenBrackets[onShow.screen] ?? 'winners';
+	const bracketToLookAt = tvScreenBrackets[screenOnShow.screen] ?? 'winners';
 	const lookAtBrackets = () => {
 		setPeekedBracket(bracketToLookAt);
 		bracketPeek.current?.showModal();
@@ -81,7 +81,7 @@ export const TvDisplay = ({ tournament, apply }: { tournament: Tournament; apply
 			<div className="flex flex-col gap-2">
 				<TvThumbnail
 					tournament={tournament}
-					onShow={onShow}
+					screenOnShow={screenOnShow}
 					bracketToLookAt={bracketToLookAt}
 					onLook={hasBrackets ? lookAtBrackets : undefined}
 				/>

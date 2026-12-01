@@ -1,16 +1,13 @@
 import { useId, useRef, type KeyboardEvent, type RefObject } from 'react';
-import { Bracket } from '../display/Bracket';
-import { countdownRing } from '../display/tvScreenOnShow';
-import { TvThemePage } from '../display/TvThemePage';
+import { TvPicture } from '../display/TvPicture';
 import { listDrawnBrackets, type BracketName, type Tournament } from '../tournament';
 import { bracketTitles } from '../wording';
-import { tvPicture } from './classes';
 
 /*
  * The brackets drawn as the TV draws them, full size on the laptop, in a dialog. Tabs switch
  * between the Winners Bracket and, once there is one, the Losers Bracket. The bracket on show is
- * the one given; the close button closes the dialog. Looking changes nothing the TV shows. The
- * brackets are drawn in the TV Theme, its artwork still.
+ * the one given; the close button closes the dialog. Looking changes nothing the TV shows. Each
+ * bracket is a TV picture's peek, drawn in the TV Theme, its artwork still.
  */
 export const BracketPeek = ({
 	ref,
@@ -86,21 +83,13 @@ export const BracketPeek = ({
 				</button>
 			</div>
 			{bracketName && (
-				<div
-					role="tabpanel"
-					id={panelId}
-					aria-labelledby={makeTabId(bracketName)}
-					className={`mx-auto mt-4 w-full ${peekFrameWidth} ${tvPicture.frame}`}
-				>
-					<TvThemePage tournament={tournament} isMoving={false} className="h-full">
-						{/*
-						 * The same clearance as the TV's, so the bracket is laid out
-						 * just as the TV lays it out.
-						 */}
-						<div className={countdownRing.clearance}>
-							<Bracket tournament={tournament} bracketName={bracketName} />
-						</div>
-					</TvThemePage>
+				<div role="tabpanel" id={panelId} aria-labelledby={makeTabId(bracketName)}>
+					<TvPicture
+						frame="peek"
+						tournament={tournament}
+						bracketName={bracketName}
+						className={`mx-auto mt-4 w-full ${peekFrameWidth}`}
+					/>
 				</div>
 			)}
 		</dialog>

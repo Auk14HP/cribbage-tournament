@@ -1,12 +1,9 @@
-// What both the TV and the Organizer's thumbnail of it need to draw the TV screen on show.
-import { useEffect, useState, type CSSProperties } from 'react';
-import { findTvScreenOnShow, type Tournament, type TvScreenOnShow } from '../tournament';
-
 /*
- * Makes a box the TV screen's frame: the screen's sizes are hundredths of its width and height. The
- * box needs a height of its own, since what it holds can't set it.
+ * The screen the TV has on show and the countdown over it, which both routes need: the TV draws
+ * them, and the Organizer's TV Display pictures them.
  */
-export const tvFrame = '[container-type:size]';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { findTvScreenOnShow, type Tournament, type TvScreenOnShow } from './tournament';
 
 /*
  * Returns the screen the TV has on show, worked out from the Tournament and the clock. On Auto it
@@ -15,8 +12,8 @@ export const tvFrame = '[container-type:size]';
 export const useTvScreenOnShow = (tournament: Tournament): TvScreenOnShow => {
 	// The time the screen on show was last worked out at.
 	const [now, setNow] = useState(() => Date.now());
-	const onShow = findTvScreenOnShow(tournament, now);
-	const { secondsLeft } = onShow;
+	const screenOnShow = findTvScreenOnShow(tournament, now);
+	const { secondsLeft } = screenOnShow;
 	const screenEnd = secondsLeft === undefined ? undefined : now + secondsLeft * 1000;
 	useEffect(() => {
 		if (screenEnd === undefined) {
@@ -25,7 +22,7 @@ export const useTvScreenOnShow = (tournament: Tournament): TvScreenOnShow => {
 		const timer = setTimeout(() => setNow(Date.now()), screenEnd - Date.now());
 		return () => clearTimeout(timer);
 	}, [screenEnd]);
-	return onShow;
+	return screenOnShow;
 };
 
 /*
@@ -45,14 +42,14 @@ export interface Countdown {
  */
 export const describeCountdown = (
 	tournament: Tournament,
-	onShow: TvScreenOnShow,
+	screenOnShow: TvScreenOnShow,
 ): Countdown | undefined =>
-	onShow.secondsLeft === undefined
+	screenOnShow.secondsLeft === undefined
 		? undefined
 		: {
-				key: `${tournament.tvCycleStart?.time} ${onShow.screen}`,
+				key: `${tournament.tvCycleStart?.time} ${screenOnShow.screen}`,
 				seconds: tournament.screenSeconds,
-				secondsLeft: onShow.secondsLeft,
+				secondsLeft: screenOnShow.secondsLeft,
 			};
 
 /*
@@ -67,10 +64,3 @@ export const useCountdownTimes = ({ seconds, secondsLeft }: Countdown): CSSPrope
 		'--countdown-elapsed': `${elapsedSeconds}s`,
 	} as CSSProperties;
 };
-
-/*
- * The TV's countdown ring's size, and the strip down the safe area's right edge the screen keeps
- * clear for it, from Tonight's Draw on: the ring's width and a gap. Both in cqh, so the ring stays
- * round and its strip fits it on any TV.
- */
-export const countdownRing = { size: 'h-[3cqh] w-[3cqh]', clearance: 'pr-[4cqh]' };
