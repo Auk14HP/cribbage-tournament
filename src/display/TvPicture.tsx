@@ -18,7 +18,7 @@ import { TvScreenView } from './TvScreenView';
  * The TV on the display route: the page fills the window and is its main landmark, its artwork
  * moving. Fun Facts are chosen with the random source given, so tests can repeat them.
  */
-interface TvFrame {
+interface OnTvProps {
 	frame: 'tv';
 	tournament: Tournament;
 	screenOnShow: TvScreenOnShow;
@@ -29,7 +29,7 @@ interface TvFrame {
  * The thumbnail on the TV Display panel. Its className sizes and places the frame in the
  * caller's layout.
  */
-interface ThumbnailFrame {
+interface ThumbnailProps {
 	frame: 'thumbnail';
 	tournament: Tournament;
 	screenOnShow: TvScreenOnShow;
@@ -39,7 +39,7 @@ interface ThumbnailFrame {
 /*
  * The Bracket peek's bracket. Its className sizes and places the frame in the caller's layout.
  */
-interface PeekFrame {
+interface PeekProps {
 	frame: 'peek';
 	tournament: Tournament;
 	bracketName: BracketName;
@@ -56,7 +56,7 @@ interface PeekFrame {
  * strip where the screen does (`TvScreenView`); the peek's bracket always does, so it is laid out
  * just as the TV lays it out.
  */
-export const TvPicture = (props: TvFrame | ThumbnailFrame | PeekFrame) => {
+export const TvPicture = (props: OnTvProps | ThumbnailProps | PeekProps) => {
 	const { tournament } = props;
 	switch (props.frame) {
 		case 'tv': {

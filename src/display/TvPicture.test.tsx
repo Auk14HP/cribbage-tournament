@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createSeededRandom } from '../seededRandom';
+import type { TvScreenOnShow } from '../tournament';
 import { startTournament } from '../tournament/testSetup';
 import { TvPicture } from './TvPicture';
 
@@ -27,19 +28,24 @@ const listClassesUpToPage = (heading: HTMLElement): string[] => {
 	return classes;
 };
 
+// Draws the TV picture on the TV, showing the screen given.
+const showOnTv = (screenOnShow: TvScreenOnShow) => {
+	render(
+		<TvPicture
+			frame="tv"
+			tournament={started}
+			screenOnShow={screenOnShow}
+			random={createSeededRandom(1)}
+		/>,
+	);
+};
+
 describe('the TV picture', () => {
 	it('on the TV, is the main landmark, showing the countdown ring over a screen on Auto', () => {
-		render(
-			<TvPicture
-				frame="tv"
-				tournament={started}
-				screenOnShow={{ screen: 'winnersBracket', secondsLeft: 10 }}
-				random={createSeededRandom(1)}
-			/>,
-		);
+		showOnTv({ screen: 'winnersBracket', secondsLeft: 10 });
 
-		const page = screen.getByRole('main');
-		expect(within(page).getByRole('heading', { name: 'Winners Bracket' })).toBeInTheDocument();
+		const page = within(screen.getByRole('main'));
+		expect(page.getByRole('heading', { name: 'Winners Bracket' })).toBeInTheDocument();
 		expect(screen.getByTestId('countdown ring')).toBeInTheDocument();
 	});
 
@@ -62,15 +68,9 @@ describe('the TV picture', () => {
 	});
 
 	it('as the Bracket peek, lays the bracket out within the same clearance as the TV’s', () => {
-		render(
-			<TvPicture
-				frame="tv"
-				tournament={started}
-				screenOnShow={{ screen: 'winnersBracket' }}
-				random={createSeededRandom(1)}
-			/>,
-		);
-		const onTv = listClassesUpToPage(screen.getByRole('heading', { name: 'Winners Bracket' }));
+		showOnTv({ screen: 'winnersBracket' });
+		const headingOnTv = screen.getByRole('heading', { name: 'Winners Bracket' });
+		const classesOnTv = listClassesUpToPage(headingOnTv);
 		cleanup();
 
 		render(
@@ -83,7 +83,7 @@ describe('the TV picture', () => {
 		);
 		const heading = screen.getByRole('heading', { name: 'Winners Bracket' });
 
-		expect(listClassesUpToPage(heading)).toEqual(onTv);
+		expect(listClassesUpToPage(heading)).toEqual(classesOnTv);
 		expect(screen.queryByTestId('countdown ring')).not.toBeInTheDocument();
 	});
 });
