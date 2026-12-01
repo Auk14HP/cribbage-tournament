@@ -1,5 +1,7 @@
 import type { MovingProps } from '../artwork';
-import { describeTwinkle, outlineColour } from './drawing';
+import { outlineColour } from '../drawing';
+import { cornerSparkles } from '../sparklePlaces';
+import { Sparkles } from '../Sparkles';
 
 // The champion's star: a point of light and a point of shade on each of its five arms.
 const championStar = {
@@ -10,39 +12,6 @@ const championStar = {
 
 // The pale gold of the sparkles round the champion's star.
 const sparkleColour = '#fff6cf';
-
-// Where each four-pointed sparkle round the champion's star sits, and how far it reaches.
-const sparkles = [
-	{ x: 10, y: 12, reach: 7 },
-	{ x: 90, y: 16, reach: 5 },
-	{ x: 92, y: 80, reach: 6 },
-	{ x: 6, y: 74, reach: 4.5 },
-];
-
-// One sparkle, the one at the place given, twinkling when allowed to move.
-const Sparkle = ({ place, isMoving }: { place: number; isMoving: boolean }) => {
-	const { x, y, reach } = sparkles[place];
-	const { className, style } = describeTwinkle({ isMoving, place, glowColour: sparkleColour });
-	const waist = reach / 4;
-	const points = [
-		[x, y - reach],
-		[x + waist, y - waist],
-		[x + reach, y],
-		[x + waist, y + waist],
-		[x, y + reach],
-		[x - waist, y + waist],
-		[x - reach, y],
-		[x - waist, y - waist],
-	];
-	return (
-		<polygon
-			className={className}
-			style={style}
-			points={points.map((point) => point.join(',')).join(' ')}
-			fill={sparkleColour}
-		/>
-	);
-};
 
 /*
  * Christmas's motif for the Winners Bracket's champion: a large gold star,
@@ -59,8 +28,6 @@ export const ChampionStar = ({ isMoving }: MovingProps) => (
 			strokeWidth="2.4"
 			strokeLinejoin="round"
 		/>
-		{sparkles.map((sparkle, place) => (
-			<Sparkle key={`${sparkle.x} ${sparkle.y}`} place={place} isMoving={isMoving} />
-		))}
+		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
 	</svg>
 );

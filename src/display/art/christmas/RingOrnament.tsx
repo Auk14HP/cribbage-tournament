@@ -1,4 +1,4 @@
-import { outlineColour } from './drawing';
+import { outlineColour } from '../drawing';
 
 /*
  * Christmas's ring motif: a red bauble on a gold cap and loop, drawn in the countdown ring's own

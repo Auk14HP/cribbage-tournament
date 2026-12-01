@@ -1,5 +1,5 @@
 import type { MovingProps } from '../artwork';
-import { describeTwinkle, outlineColour } from './drawing';
+import { describeTwinkle, outlineColour } from '../drawing';
 
 // The colours of snow, in the light and in shade, and of coal.
 const snow = { lit: '#f4f8f6', shade: '#c5d6cd' };

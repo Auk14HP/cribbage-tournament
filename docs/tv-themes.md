@@ -6,7 +6,7 @@ How to add a **TV Theme**, and the rules its colours and artwork follow. Christm
 
 1. **Core**: add it to `TvTheme` (`src/tournament/types.ts`), `tvThemeNames` and `tvThemeMonths` (`src/tournament/tvTheme.ts`). The type checker then asks for its artwork (`artworks` in `src/display/TvThemeArt.tsx`) and its Fun Facts (`tvThemeFunFacts` in `src/display/tvThemeFunFacts.ts`).
 2. **Colours**: a `[data-tv-theme='<name>']` block in `src/style.css` giving every TV colour. `scripts/tvThemeColours.test.ts` fails until it does. The border band and the spacing that gives way to it are shared by every TV Theme with a border, so the block sets colours only.
-3. **Artwork**: a folder `src/display/art/<name>/` with an `index.ts` exporting its `TvThemeArtwork` (`src/display/art/artwork.ts`): a border, the motifs beside a title, a ring motif, and a champion motif for each bracket.
+3. **Artwork**: a folder `src/display/art/<name>/` with an `index.ts` exporting its `TvThemeArtwork` (`src/display/art/artwork.ts`): a border, the motifs beside a title, a ring motif, and a champion motif for each bracket. What every TV Theme shares sits in `src/display/art/` itself: `drawing.ts` (the outline colour and `describeTwinkle`), `Garland.tsx` (a border of pieces hanging from a dipping wire, as every TV Theme's border is so far), and `Sparkles.tsx` with `sparklePlaces.ts` (the sparkles round a champion's motif).
 4. **Fun Facts**: its own list in `src/display/tvThemeFunFacts.ts`, kept to the ground rules at the top of `src/display/funFacts.ts`. `funFacts.test.ts` checks them.
 
 Done when `npm run check` and `npm run e2e` pass, and every TV screen in the new TV Theme has been looked at full size (below). The browser tests take the TV Themes from the core, so a new one is walked, every screen, with nothing to add to them.
@@ -20,7 +20,7 @@ Done when `npm run check` and `npm run e2e` pass, and every TV screen in the new
 
 ## Artwork
 
-- Our own SVG, in the style every TV Theme shares: flat colours, a darker side for shade, a dark outline (`outlineColour`), and a white glint only on what is round and glossy, such as a bulb or a bauble. A glint on a flat or faceted shape reads as a smudge.
+- Our own SVG, in the style every TV Theme shares: flat colours, a darker side for shade, a dark outline (`outlineColour` in `src/display/art/drawing.ts`), and a white glint only on what is round and glossy, such as a bulb or a bauble. A glint on a flat or faceted shape reads as a smudge.
 - It goes only where `src/display/TvThemeArt.tsx` places it: the border band, beside a title, in the countdown ring's hole, and beside each champion's name. `e2e/tv-theme.spec.ts` fails a piece that covers text or the ring, or leaves the safe area.
 - What twinkles uses `describeTwinkle` with the piece's own colour as its glow. It moves only on the TV, never under reduced motion, and never in the thumbnail or the Bracket peek.
 

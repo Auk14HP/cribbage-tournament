@@ -1,4 +1,4 @@
-import { outlineColour } from './drawing';
+import { outlineColour } from '../drawing';
 
 // The present's polka dots: those left of the ribbon on the lit front, those right of it in shade.
 const presentDots = [

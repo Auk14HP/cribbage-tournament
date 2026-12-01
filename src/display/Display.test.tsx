@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Display } from './Display';
 import { funFacts } from './funFacts';
-import { christmasFunFacts } from './tvThemeFunFacts';
+import { tvThemeFunFacts } from './tvThemeFunFacts';
 import type { Result } from '../result';
 import { createLocalStorageStore } from '../storage';
 import { createOrganizerSession, type OrganizerSession } from '../organizer/organizerSession';
@@ -13,6 +13,7 @@ import {
 	makeDraw,
 	getMatchesOnBoards,
 	getWaitingForBoard,
+	listTvThemes,
 	chooseTvScreen,
 	createTournament,
 	goBackToRegistration,
@@ -30,6 +31,8 @@ import {
 	start,
 	swapPlayers,
 	tournamentVersion,
+	tvThemeMonths,
+	tvThemeNames,
 	type BracketName,
 	type Player,
 	type Tournament,
@@ -241,27 +244,30 @@ describe('the Fun Fact line', () => {
 		expect(replaced.names).not.toContain('Ronnie-Lou');
 	});
 
-	it('mixes in Christmas’s own Fun Facts while Christmas is the TV Theme, and only then', () => {
-		vi.useFakeTimers({ now: decemberNight });
-		const session = showDisplay();
-		const isNameless = (fact: string) => !fact.includes('{A}');
-		const christmasNamelessCount = christmasFunFacts.filter(isNameless).length;
-		const namelessCount = funFacts.filter(isNameless).length;
+	for (const tvTheme of listTvThemes().filter((tvTheme) => tvTheme !== 'classic')) {
+		it(`mixes in ${tvThemeNames[tvTheme]}’s own Fun Facts while it is the TV Theme, and only then`, () => {
+			vi.useFakeTimers({ now: new Date(2026, tvThemeMonths[tvTheme] - 1, 17, 19, 30) });
+			const session = showDisplay();
+			const isNameless = (fact: string) => !fact.includes('{A}');
+			const ownFunFacts = tvThemeFunFacts[tvTheme];
+			const ownNamelessCount = ownFunFacts.filter(isNameless).length;
+			const namelessCount = funFacts.filter(isNameless).length;
 
-		const christmasPass = collectFunFacts(namelessCount + christmasNamelessCount, []);
+			const ownPass = collectFunFacts(namelessCount + ownNamelessCount, []);
 
-		const christmasShown = christmasPass.filter(({ fact }) => christmasFunFacts.includes(fact));
-		expect(new Set(christmasShown.map(({ fact }) => fact)).size).toBe(christmasNamelessCount);
+			const ownShown = ownPass.filter(({ fact }) => ownFunFacts.includes(fact));
+			expect(new Set(ownShown.map(({ fact }) => fact)).size).toBe(ownNamelessCount);
 
-		const blank = createTournament();
-		saveOutcome(session, pickTvTheme(blank, 'classic'));
-		const classicFacts = collectFunFacts(namelessCount, []);
+			const blank = createTournament();
+			saveOutcome(session, pickTvTheme(blank, 'classic'));
+			const classicFacts = collectFunFacts(namelessCount, []);
 
-		const christmasAfterPick = classicFacts
-			.slice(1)
-			.filter(({ fact }) => christmasFunFacts.includes(fact));
-		expect(christmasAfterPick).toEqual([]);
-	});
+			const ownAfterPick = classicFacts
+				.slice(1)
+				.filter(({ fact }) => ownFunFacts.includes(fact));
+			expect(ownAfterPick).toEqual([]);
+		});
+	}
 
 	it('is gone once the Organizer moves on from registration', () => {
 		vi.useFakeTimers({ now: monday });
@@ -766,7 +772,7 @@ type ShownFunFact = { fact: string; names: string[] };
 const parseFunFact = (players: readonly Player[]): ShownFunFact => {
 	const shown = readFunFact()!.replace(/^Fun fact: /, '');
 	const names = players.map((p) => escapeRegExp(p.name)).join('|');
-	for (const fact of [...funFacts, ...christmasFunFacts]) {
+	for (const fact of [...funFacts, ...Object.values(tvThemeFunFacts).flat()]) {
 		const slots = fact.match(/\{[AB]\}/g) ?? [];
 		const pattern = escapeRegExp(fact).replace(/\\\{[AB]\\\}/g, `(${names})`);
 		const match = new RegExp(`^${pattern}$`).exec(shown);
