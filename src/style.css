@@ -122,6 +122,7 @@
 	--color-tv-path: var(--tv-path);
 	--color-tv-ring: var(--tv-ring);
 	--color-tv-ring-track: var(--tv-ring-track);
+	--color-tv-swatch: var(--tv-swatch);
 }
 
 /*
@@ -130,8 +131,9 @@
  * the final's card once it has a champion (highlight), the champion's name on that card (on-champion) and the
  * loser's beside it (on-champion-lost), secondary text such as the date, a Round's name or an earlier House Rule
  * (muted), the Fun Fact (fun-fact), a place held for a Bye Player (held), a Match's loser, faded below the names
- * (lost), a Match card's border and a bracket line (line), the path of a Player still in the bracket (path), and
- * the countdown ring's filling (ring) and track (ring-track). Names, headings and bracket text read at 7:1 or
+ * (lost), a Match card's border and a bracket line (line), the path of a Player still in the bracket (path), the
+ * countdown ring's filling (ring) and track (ring-track), and the colour the TV Theme is known by, set beside its
+ * ground in its swatch in the palette menu (swatch). Names, headings and bracket text read at 7:1 or
  * more on what is behind them, secondary text and a loser at 4.5:1 (e2e/tv-theme.spec.ts).
  *
  * Every TV Theme but Classic draws a border along the top of the safe area, in a band --tv-border-band tall that
@@ -169,6 +171,7 @@
 		--tv-path: var(--color-green-400);
 		--tv-ring: var(--color-white);
 		--tv-ring-track: var(--color-gray-700);
+		--tv-swatch: var(--color-yellow-300);
 		--tv-border-band: 0px;
 		--tv-heading-clearance: 0px;
 		--tv-largest-bracket-leading: 1.15;
@@ -190,6 +193,7 @@
 		--tv-path: #ffd76a;
 		--tv-ring: #c7b3ff;
 		--tv-ring-track: #262f57;
+		--tv-swatch: #c7b3ff;
 	}
 
 	/*
@@ -210,6 +214,7 @@
 		--tv-path: #ffd27a;
 		--tv-ring: #ff8fb3;
 		--tv-ring-track: #4a2032;
+		--tv-swatch: #ff5fa2;
 	}
 
 	/*
@@ -230,6 +235,7 @@
 		--tv-path: #ffcc33;
 		--tv-ring: #6fe38f;
 		--tv-ring-track: #1d4640;
+		--tv-swatch: #3fbf64;
 	}
 
 	/*
@@ -250,6 +256,7 @@
 		--tv-path: #9be58f;
 		--tv-ring: #ffa6c9;
 		--tv-ring-track: #3a3157;
+		--tv-swatch: #ffc1d9;
 	}
 
 	/* Christmas: a deep pine green, gold for what the room looks for, and a string of lights along the top. */
@@ -267,6 +274,7 @@
 		--tv-path: #ffd23f;
 		--tv-ring: #ff7b7b;
 		--tv-ring-track: #2c4434;
+		--tv-swatch: #e04848;
 	}
 }
 

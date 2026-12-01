@@ -1,10 +1,10 @@
 import { MidnightClock } from './MidnightClock';
-import { PartyHat } from './PartyHat';
+import { PartyBlower } from './PartyBlower';
 
-// New Year's motifs beside a title: the clock at midnight and the party hat, on the box's floor.
+// New Year's motifs beside a title: the clock at midnight and the party blower, on the box's floor.
 export const TitleMotifs = () => (
 	<span className="flex h-full items-end gap-[0.4cqh]">
 		<MidnightClock />
-		<PartyHat />
+		<PartyBlower />
 	</span>
 );
