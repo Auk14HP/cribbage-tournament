@@ -1,21 +1,27 @@
 import { outlineColour } from '../drawing';
 import { partyColours } from './partyColours';
 
-// The blower's paper tube, from the mouthpiece, unrolled up to the right and curling at its tip.
-const tube = 'M24 76 L60 50 C 78 37, 94 46, 88 60 C 84 69, 72 66, 75 58';
+/*
+ * The blower's paper tube, from the mouthpiece, unrolled up to the right and curling up and back
+ * over itself at its tip, as a blower is held.
+ */
+const tube = 'M24 76 L58 52 C 74 41, 86 30, 80 19 C 75 10, 62 13, 66 23';
 
-// The confetti flying off the tube's tip: flat paper, so no glint, each in a party colour.
+/*
+ * The confetti flying off the tube's tip: flat paper, so no glint, each in a party colour, all
+ * inside the picture, so none reaches past the motif into the TV's margin.
+ */
 const confetti = [
-	{ x: 70, y: 22, turn: -25, colour: partyColours[1] },
-	{ x: 86, y: 18, turn: 30, colour: partyColours[0] },
-	{ x: 52, y: 30, turn: 15, colour: partyColours[3] },
-	{ x: 95, y: 34, turn: -40, colour: partyColours[2] },
-	{ x: 62, y: 12, turn: 50, colour: partyColours[2] },
+	{ x: 88, y: 8, turn: -25, colour: partyColours[1] },
+	{ x: 90, y: 32, turn: 30, colour: partyColours[0] },
+	{ x: 48, y: 14, turn: 15, colour: partyColours[3] },
+	{ x: 88, y: 46, turn: -40, colour: partyColours[2] },
+	{ x: 60, y: 2, turn: 50, colour: partyColours[0] },
 ];
 
 /*
- * New Year's party blower: a pink paper tube striped in lilac, blown out straight and curling at
- * its tip, on a gold mouthpiece, confetti flying off the tip. Drawn in a picture 100 wide and 104
+ * New Year's party blower: a pink paper tube striped in lilac, unrolled and curling up at its
+ * tip, on a gold mouthpiece, confetti flying off the tip. Drawn in a picture 100 wide and 104
  * high.
  */
 export const PartyBlowerDrawing = () => (
@@ -38,9 +44,9 @@ export const PartyBlowerDrawing = () => (
 			strokeLinejoin="round"
 		/>
 		<path d={tube} fill="none" stroke="#c7b3ff" strokeWidth="11" strokeDasharray="5 7" />
-		{/* The tube's underside, in shade. */}
+		{/* The underside of the tube's straight run, in shade, beside tube's first segment. */}
 		<path
-			d="M24 79.5 L61.5 52.8"
+			d="M25.5 79 L59.5 55"
 			fill="none"
 			stroke="#000000"
 			strokeOpacity="0.18"

@@ -17,7 +17,7 @@ Done when `npm run check` and `npm run e2e` pass, and every TV screen in the new
 - **Plain bracket lines** (`--tv-line`) read at 3:1 or more on the ground, faint enough to sit behind the path. Nothing measures this: check it when choosing.
 - **The winners' path** (`--tv-path`) is a colour that means winning, never one that reads as losing or danger (red), and stands apart from the plain lines in lightness, not hue alone: a green path beside green-grey lines reads as one colour from across the room.
 - **Highlight** (`--tv-highlight`) is for what the room looks for: the count of Players, a Board, a champion. The path may share it.
-- **Swatch** (`--tv-swatch`) is the colour the TV Theme is known by, set beside its ground in the palette menu's swatch: one its artwork uses, such as Valentine's pink, and apart from every other TV Theme's at a glance, since most share a dark ground and a gold highlight.
+- **Swatch** (`--tv-swatch-first`, `--tv-swatch-second`) is the two colours the TV Theme is known by, split corner to corner in the palette menu's swatch, such as Christmas's red and green. Take both from its artwork, and keep the pair apart from every other TV Theme's at a glance. Its ground can't stand in for one: every ground is dark enough to read as black at swatch size. Classic, which has no artwork, keeps black and yellow.
 
 ## Artwork
 

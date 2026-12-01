@@ -28,10 +28,11 @@ const menuClasses = {
 };
 
 /*
- * A swatch: a circle split corner to corner between a choice's ground and its bright colour: for a
- * TV Theme, the colour it is known by, such as Valentine's pink, since most TV Themes share a dark
- * ground and a gold highlight. Each swatch takes its colours from its own theme attribute, so it
- * shows the Theme or TV Theme it stands for whatever the screen is drawn in.
+ * A swatch: a circle split corner to corner between two colours. For a Theme, its ground and its
+ * bright colour. For a TV Theme, the two colours it is known by, such as Christmas's red and green:
+ * its ground is too dark to tell apart from another's at this size. Each swatch takes its colours
+ * from its own theme attribute, so it shows the Theme or TV Theme it stands for whatever the
+ * screen is drawn in.
  */
 const swatchShape = 'size-4 shrink-0 rounded-full border border-line bg-linear-135 from-50% to-50%';
 
@@ -43,7 +44,7 @@ const TvThemeSwatch = ({ tvTheme }: { tvTheme: TvTheme }) => (
 	<span
 		aria-hidden
 		data-tv-theme={tvTheme}
-		className={`${swatchShape} from-tv-ground to-tv-swatch`}
+		className={`${swatchShape} from-tv-swatch-first to-tv-swatch-second`}
 	/>
 );
 
