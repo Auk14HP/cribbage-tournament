@@ -26,8 +26,10 @@ The app solves these issues by displaying the Players, the current Matches, the 
 
 ## What The App Does
 
-- Displays Players as they sign up.
+- Displays Players as they sign up, with a light-hearted Fun Fact, often naming the Players, along the bottom of the TV. The Organizer registers them in a grid and can rename them in place.
+- Shows the House Rules on the TV as numbered cards while the Organizer announces them, with a button to bring up any one rule.
 - Makes the Draw and displays the initial Matches and Board assignments.
+- Lets the Organizer Swap two Players' places in the Draw before Start, such as to give someone the Bye or to split up two Players who'd rather not meet first.
 - Gives Byes when the field doesn't fill the bracket.
 - Records a Forfeit when a Player leaves before finishing their Match.
 - Displays the current Matches.
@@ -36,12 +38,37 @@ The app solves these issues by displaying the Players, the current Matches, the 
 - Cycles through different screens (Winners Bracket, Losers Bracket, Champion) on the TV at a configurable interval. The Organizer can also hold the TV on one screen when desired.
 - Allows one Player to be given a Home Board: a Board where they play all of their Matches, so they don't need to move around.
 - Puts Matches in line, Waiting for a Board, when there are fewer Boards than Matches to play.
+- Names each bracket's champion on the TV once the Tournament is finished.
+- Draws the TV in a TV Theme for the month, such as Christmas in December, or Classic, the TV's plain black look. The Organizer can pick another for the night.
+- Shows the Organizer what the TV is showing: a live thumbnail of the TV with a countdown to the next screen, a badge saying whether the TV window is open, and a Bracket peek to look at the brackets full size without changing the TV.
+- Draws the Organizer screen in Light or Dark, or follows the laptop's own setting.
 
 ## Screenshots
 
+Tonight's Players on the TV as they register, with a Fun Fact along the bottom:
+
+![The TV listing the 16 Players registered so far, with a Fun Fact along the bottom](docs/images/tv-registration.png)
+
+The House Rules, shown one at a time as the Organizer announces them:
+
+![The TV showing four numbered House Rules, the last one just shown](docs/images/tv-house-rules.png)
+
+Tonight's Draw, so each Player can find their Board:
+
 ![The TV showing Tonight's Draw as the Winners Bracket, each first Match with its Board](docs/images/tv-draw.png)
-![The TV showing the Winners Bracket, with each Match's Board](docs/images/tv-results.png)
-![The Organizer's screen while Matches are being played](docs/images/organizer-now-playing.png)
+
+The Winners Bracket during play, with the Board each Match is on:
+
+![The TV showing the Winners Bracket partway through, with each Match's Board](docs/images/tv-results.png)
+
+The Organizer screen while Matches are being played, with the TV Display panel on the right:
+
+![The Organizer screen in Dark, its Matches on their Boards and the TV Display panel's thumbnail of the TV](docs/images/organizer-now-playing.png)
+
+The Christmas TV Theme, December's look, on the finished Winners Bracket and the Champion screen:
+
+![The TV in the Christmas TV Theme, showing the finished Winners Bracket and its champion](docs/images/tv-christmas-bracket.png)
+![The TV in the Christmas TV Theme, showing the Champion screen for both brackets](docs/images/tv-christmas-champion.png)
 
 ## How I Built It
 
