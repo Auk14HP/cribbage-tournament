@@ -1,4 +1,5 @@
-import { outlineColour } from '../drawing';
+import { describeRightShade, outlineColour } from '../drawing';
+import { OutlinedLines } from '../OutlinedLines';
 
 // The sunflower's petals, front and back, and its seed head, lit and its seeds.
 const sunflowerColours = {
@@ -29,14 +30,14 @@ const listPetals = (cx: number, cy: number, length: number, turn: number) =>
 export const SunflowerHeadDrawing = ({
 	cx,
 	cy,
-	petal,
+	petalLength,
 }: {
 	cx: number;
 	cy: number;
-	petal: number;
+	petalLength: number;
 }) => {
-	const line = petal * 0.06;
-	const headRadius = petal * 0.48;
+	const outlineWidth = petalLength * 0.06;
+	const headRadius = petalLength * 0.48;
 	const seeds = [0.2, 0.55, 0.8].flatMap((share, ring) =>
 		Array.from({ length: 4 + ring * 4 }, (_, seed) => {
 			const angle = ((seed + ring * 0.5) * 2 * Math.PI) / (4 + ring * 4);
@@ -52,21 +53,21 @@ export const SunflowerHeadDrawing = ({
 				{ turn: 0.5, fill: sunflowerColours.petalBack },
 				{ turn: 0, fill: sunflowerColours.petal },
 			].map(({ turn, fill }) =>
-				listPetals(cx, cy, petal, turn).map(({ angle, d }) => (
+				listPetals(cx, cy, petalLength, turn).map(({ angle, d }) => (
 					<path
 						key={`${turn} ${angle}`}
 						d={d}
 						transform={`rotate(${angle} ${cx} ${cy})`}
 						fill={fill}
 						stroke={outlineColour}
-						strokeWidth={line}
+						strokeWidth={outlineWidth}
 						strokeLinejoin="round"
 					/>
 				)),
 			)}
 			<circle cx={cx} cy={cy} r={headRadius} fill={sunflowerColours.head} />
 			<path
-				d={`M${cx} ${cy - headRadius} A ${headRadius} ${headRadius} 0 0 1 ${cx} ${cy + headRadius} A ${headRadius * 0.6} ${headRadius} 0 0 0 ${cx} ${cy - headRadius} Z`}
+				d={describeRightShade({ cx, cy, radius: headRadius })}
 				fill={sunflowerColours.seed}
 				opacity="0.6"
 			/>
@@ -85,7 +86,7 @@ export const SunflowerHeadDrawing = ({
 				r={headRadius}
 				fill="none"
 				stroke={outlineColour}
-				strokeWidth={line}
+				strokeWidth={outlineWidth}
 			/>
 		</g>
 	);
@@ -101,19 +102,10 @@ const stemGreens = { stem: '#4f8f32', leaf: '#6cb446', leafShade: '#4f8f32' };
 export const SunflowerDrawing = () => (
 	<>
 		<ellipse cx="40" cy="106" rx="20" ry="3" fill="#000000" opacity="0.3" />
-		<path
-			d="M40 40 Q 36 76 40 104"
-			fill="none"
-			stroke={outlineColour}
-			strokeWidth="8"
-			strokeLinecap="round"
-		/>
-		<path
-			d="M40 40 Q 36 76 40 104"
-			fill="none"
-			stroke={stemGreens.stem}
-			strokeWidth="5"
-			strokeLinecap="round"
+		<OutlinedLines
+			lines={[{ d: 'M40 40 Q 36 76 40 104', colour: stemGreens.stem }]}
+			width={5}
+			outlineWidth={8}
 		/>
 		<path
 			d="M39 78 C 26 64, 8 66, 4 72 C 14 82, 28 84, 39 78 Z"
@@ -129,7 +121,7 @@ export const SunflowerDrawing = () => (
 			strokeWidth="1.6"
 			strokeLinejoin="round"
 		/>
-		<SunflowerHeadDrawing cx={40} cy={36} petal={34} />
+		<SunflowerHeadDrawing cx={40} cy={36} petalLength={34} />
 	</>
 );
 

@@ -10,9 +10,13 @@ const fanCount = 20;
 // How many pleats each fan is gathered into, red and white in turn.
 const pleatCount = 8;
 
+// The radius of the fan, and of its blue middle, which its pleats ring.
+const fanRadius = 46;
+const middleRadius = 20;
+
 // The fan's pleats, each a wedge of its lower half, red and white in turn, every other in shade.
 const pleats = Array.from({ length: pleatCount }, (_, pleat) => {
-	const at = (share: number, radius: number) => {
+	const describePoint = ({ share, radius }: { share: number; radius: number }) => {
 		const angle = Math.PI * share;
 		return `${(50 - radius * Math.cos(angle)).toFixed(2)} ${(4 + radius * Math.sin(angle)).toFixed(2)}`;
 	};
@@ -20,7 +24,7 @@ const pleats = Array.from({ length: pleatCount }, (_, pleat) => {
 	const to = (pleat + 1) / pleatCount;
 	const colour = pleat % 2 === 0 ? flagColours.red : flagColours.white;
 	return {
-		d: `M${at(from, 20)} L${at(from, 46)} A 46 46 0 0 0 ${at(to, 46)} L${at(to, 20)} Z`,
+		d: `M${describePoint({ share: from, radius: middleRadius })} L${describePoint({ share: from, radius: fanRadius })} A ${fanRadius} ${fanRadius} 0 0 0 ${describePoint({ share: to, radius: fanRadius })} L${describePoint({ share: to, radius: middleRadius })} Z`,
 		fill: pleat < pleatCount / 2 ? colour.lit : colour.shade,
 	};
 });
@@ -51,7 +55,7 @@ const Fan = () => (
 		].map(([cx, cy]) => (
 			<polygon
 				key={cx}
-				points={describeStarPoints(cx, cy, 4.4)}
+				points={describeStarPoints({ cx, cy, reach: 4.4 })}
 				fill={flagColours.white.lit}
 			/>
 		))}

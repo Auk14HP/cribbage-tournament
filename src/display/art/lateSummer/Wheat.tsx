@@ -1,4 +1,5 @@
 import { outlineColour } from '../drawing';
+import { OutlinedLines } from '../OutlinedLines';
 
 // The wheat's gold, lit and in shade, and the ribbon tying the sheaf.
 const wheatColours = { lit: '#f2c45a', shade: '#cf9a2e', ribbon: '#c0622a' };
@@ -11,7 +12,7 @@ const stalks = [
 ];
 
 // How many pairs of grains each ear has, from its tip down.
-const grainPairs = 6;
+const grainPairCount = 6;
 
 /*
  * One ear of wheat, its tip at the place given and leaning by the angle given: pairs of grains
@@ -25,7 +26,7 @@ const Ear = ({ tipX, tipY, lean }: { tipX: number; tipY: number; lean: number })
 			strokeWidth="1"
 			strokeLinecap="round"
 		/>
-		{Array.from({ length: grainPairs }, (_, pair) => {
+		{Array.from({ length: grainPairCount }, (_, pair) => {
 			const y = tipY + 5 + pair * 5.6;
 			return [
 				{ side: -1, fill: wheatColours.lit },
@@ -63,30 +64,15 @@ const Ear = ({ tipX, tipY, lean }: { tipX: number; tipY: number; lean: number })
 export const WheatDrawing = () => (
 	<>
 		<ellipse cx="50" cy="106" rx="24" ry="3" fill="#000000" opacity="0.3" />
-		{stalks.map(({ tipX, tipY, lean }) => (
-			<path
-				key={tipX}
-				d={`M50 104 L50 70 L${tipX} ${tipY + 36}`}
-				fill="none"
-				stroke={outlineColour}
-				strokeWidth="6"
-				strokeLinejoin="round"
-				strokeLinecap="round"
-				transform={`rotate(${lean * 0.15} 50 70)`}
-			/>
-		))}
-		{stalks.map(({ tipX, tipY, lean }) => (
-			<path
-				key={tipX}
-				d={`M50 104 L50 70 L${tipX} ${tipY + 36}`}
-				fill="none"
-				stroke={wheatColours.shade}
-				strokeWidth="3.6"
-				strokeLinejoin="round"
-				strokeLinecap="round"
-				transform={`rotate(${lean * 0.15} 50 70)`}
-			/>
-		))}
+		<OutlinedLines
+			lines={stalks.map(({ tipX, tipY, lean }) => ({
+				d: `M50 104 L50 70 L${tipX} ${tipY + 36}`,
+				colour: wheatColours.shade,
+				transform: `rotate(${lean * 0.15} 50 70)`,
+			}))}
+			width={3.6}
+			outlineWidth={6}
+		/>
 		{stalks.map((stalk) => (
 			<Ear key={stalk.tipX} {...stalk} />
 		))}

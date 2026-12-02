@@ -7,6 +7,6 @@ import { SunflowerHeadDrawing } from './Sunflower';
  */
 export const RingSunflower = () => (
 	<g transform="rotate(90 18 18)">
-		<SunflowerHeadDrawing cx={18} cy={18} petal={7} />
+		<SunflowerHeadDrawing cx={18} cy={18} petalLength={7} />
 	</g>
 );

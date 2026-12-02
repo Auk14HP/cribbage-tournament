@@ -11,12 +11,12 @@ const petalCount = 8;
 export const FlowerDrawing = ({
 	cx,
 	cy,
-	petal,
+	petalLength,
 	colours,
 }: {
 	cx: number;
 	cy: number;
-	petal: number;
+	petalLength: number;
 	colours: PetalColours;
 }) => {
 	const petals = Array.from({ length: petalCount }, (_, place) => ({
@@ -24,7 +24,12 @@ export const FlowerDrawing = ({
 		isShaded: place >= 1 && place <= 3,
 	}));
 	const petalShape = (
-		<ellipse cx={cx} cy={cy - petal * 0.55} rx={petal * 0.28} ry={petal * 0.55} />
+		<ellipse
+			cx={cx}
+			cy={cy - petalLength * 0.55}
+			rx={petalLength * 0.28}
+			ry={petalLength * 0.55}
+		/>
 	);
 	return (
 		<g>
@@ -34,7 +39,7 @@ export const FlowerDrawing = ({
 					transform={`rotate(${angle} ${cx} ${cy})`}
 					fill="none"
 					stroke={outlineColour}
-					strokeWidth={petal * 0.12}
+					strokeWidth={petalLength * 0.12}
 				>
 					{petalShape}
 				</g>
@@ -51,12 +56,17 @@ export const FlowerDrawing = ({
 			<circle
 				cx={cx}
 				cy={cy}
-				r={petal * 0.32}
+				r={petalLength * 0.32}
 				fill="#f29a1f"
 				stroke={outlineColour}
-				strokeWidth={petal * 0.08}
+				strokeWidth={petalLength * 0.08}
 			/>
-			<circle cx={cx + petal * 0.08} cy={cy + petal * 0.08} r={petal * 0.14} fill="#c96f10" />
+			<circle
+				cx={cx + petalLength * 0.08}
+				cy={cy + petalLength * 0.08}
+				r={petalLength * 0.14}
+				fill="#c96f10"
+			/>
 		</g>
 	);
 };

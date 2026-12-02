@@ -18,7 +18,7 @@ export const StarDrawing = ({
 	lit: string;
 	shade: string;
 }) => {
-	const corners = listStarCorners(cx, cy, reach);
+	const corners = listStarCorners({ cx, cy, reach });
 	const rightHalf = [...corners.slice(0, 6), `${cx},${cy}`].join(' ');
 	return (
 		<g>

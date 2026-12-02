@@ -13,7 +13,15 @@ const seamReaches = [-1, -0.81, -0.31, 0.31, 0.81, 1];
  * Returns the path of one panel, between the seams reaching the two shares given, on a ball of
  * the radius given centred on 50, 50. Each seam is half an ellipse from pole to pole.
  */
-const describePanel = (radius: number, left: number, right: number) => {
+const describePanel = ({
+	radius,
+	left,
+	right,
+}: {
+	radius: number;
+	left: number;
+	right: number;
+}) => {
 	const top = 50 - radius;
 	const bottom = 50 + radius;
 	const down = right > 0 ? 1 : 0;
@@ -32,7 +40,11 @@ export const BeachBallDrawing = ({ hasShadow = true }: { hasShadow?: boolean }) 
 		{panelColours.map((colour, panel) => (
 			<path
 				key={panel}
-				d={describePanel(40, seamReaches[panel], seamReaches[panel + 1])}
+				d={describePanel({
+					radius: 40,
+					left: seamReaches[panel],
+					right: seamReaches[panel + 1],
+				})}
 				fill={colour}
 				stroke={outlineColour}
 				strokeWidth="1"

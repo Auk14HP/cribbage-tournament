@@ -1,4 +1,4 @@
-import { outlineColour } from '../drawing';
+import { describeRightShade, outlineColour } from '../drawing';
 
 // The sun's yellow, lit and in shade, and its rays' orange.
 const sunColours = { lit: '#ffd84d', shade: '#f2b72a', ray: '#ff9f2e' };
@@ -11,10 +11,11 @@ const describeRays = (cx: number, cy: number, radius: number) =>
 	Array.from({ length: rayCount }, (_, ray) => {
 		const angle = (ray * 2 * Math.PI) / rayCount;
 		const reach = radius * (ray % 2 === 0 ? 1.55 : 1.35);
-		const half = Math.PI / rayCount / 1.6;
-		const at = (r: number, a: number) =>
-			`${(cx + r * Math.sin(a)).toFixed(2)} ${(cy - r * Math.cos(a)).toFixed(2)}`;
-		return `M${at(radius * 0.9, angle - half)} L${at(reach, angle)} L${at(radius * 0.9, angle + half)} Z`;
+		const halfBase = Math.PI / rayCount / 1.6;
+		const baseDistance = radius * 0.9;
+		const describePoint = (distance: number, pointAngle: number) =>
+			`${(cx + distance * Math.sin(pointAngle)).toFixed(2)} ${(cy - distance * Math.cos(pointAngle)).toFixed(2)}`;
+		return `M${describePoint(baseDistance, angle - halfBase)} L${describePoint(reach, angle)} L${describePoint(baseDistance, angle + halfBase)} Z`;
 	}).join(' ');
 
 /*
@@ -22,28 +23,25 @@ const describeRays = (cx: number, cy: number, radius: number) =>
  * place given at the radius given, wearing sunglasses whose glossy lenses catch a glint.
  */
 export const SunDrawing = ({ cx, cy, radius }: { cx: number; cy: number; radius: number }) => {
-	const line = radius * 0.06;
+	const outlineWidth = radius * 0.06;
 	return (
 		<g>
 			<path
 				d={describeRays(cx, cy, radius)}
 				fill={sunColours.ray}
 				stroke={outlineColour}
-				strokeWidth={line}
+				strokeWidth={outlineWidth}
 				strokeLinejoin="round"
 			/>
 			<circle cx={cx} cy={cy} r={radius} fill={sunColours.lit} />
-			<path
-				d={`M${cx} ${cy - radius} A ${radius} ${radius} 0 0 1 ${cx} ${cy + radius} A ${radius * 0.6} ${radius} 0 0 0 ${cx} ${cy - radius} Z`}
-				fill={sunColours.shade}
-			/>
+			<path d={describeRightShade({ cx, cy, radius })} fill={sunColours.shade} />
 			<circle
 				cx={cx}
 				cy={cy}
 				r={radius}
 				fill="none"
 				stroke={outlineColour}
-				strokeWidth={line}
+				strokeWidth={outlineWidth}
 			/>
 			<g transform={`translate(${cx} ${cy}) scale(${radius / 30})`}>
 				<path d="M-22 -6 H22" stroke={outlineColour} strokeWidth="2.4" />

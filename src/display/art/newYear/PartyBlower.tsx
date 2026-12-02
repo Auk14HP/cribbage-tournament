@@ -1,5 +1,6 @@
 import { outlineColour } from '../drawing';
 import { partyColours } from './partyColours';
+import { OutlinedLines } from '../OutlinedLines';
 
 /*
  * The blower's paper tube, from the mouthpiece, unrolled up to the right and curling up and back
@@ -27,21 +28,10 @@ const confetti = [
 export const PartyBlowerDrawing = () => (
 	<>
 		<ellipse cx="44" cy="100" rx="32" ry="3.5" fill="#000000" opacity="0.3" />
-		<path
-			d={tube}
-			fill="none"
-			stroke={outlineColour}
-			strokeWidth="14"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
-		<path
-			d={tube}
-			fill="none"
-			stroke={partyColours.pink}
-			strokeWidth="11"
-			strokeLinecap="round"
-			strokeLinejoin="round"
+		<OutlinedLines
+			lines={[{ d: tube, colour: partyColours.pink }]}
+			width={11}
+			outlineWidth={14}
 		/>
 		<path
 			d={tube}

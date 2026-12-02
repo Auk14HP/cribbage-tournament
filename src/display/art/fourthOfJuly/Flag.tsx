@@ -18,14 +18,25 @@ const waveTrough = { left: 58, right: 88 };
  * Returns the path of the waving band of cloth between the two heights given, from the left and to
  * the right given: by default the whole width, from the pole out.
  */
-const describeBand = (from: number, to: number, left = cloth.left, right = cloth.right) => {
+const describeBand = ({
+	from,
+	to,
+	left = cloth.left,
+	right = cloth.right,
+}: {
+	from: number;
+	to: number;
+	left?: number;
+	right?: number;
+}) => {
 	const steps = 12;
 	const xs = Array.from(
 		{ length: steps + 1 },
 		(_, step) => left + ((right - left) * step) / steps,
 	);
-	const along = (y: number) => xs.map((x) => `${x.toFixed(2)} ${(y - findLift(x)).toFixed(2)}`);
-	return `M${along(from).join(' L')} L${along(to).reverse().join(' L')} Z`;
+	const listEdgePoints = (height: number) =>
+		xs.map((x) => `${x.toFixed(2)} ${(height - findLift(x)).toFixed(2)}`);
+	return `M${listEdgePoints(from).join(' L')} L${listEdgePoints(to).reverse().join(' L')} Z`;
 };
 
 const stripeHeight = cloth.height / stripeCount;
@@ -54,15 +65,15 @@ export const FlagDrawing = () => (
 		{Array.from({ length: stripeCount }, (_, stripe) => (
 			<path
 				key={stripe}
-				d={describeBand(
-					cloth.top + stripe * stripeHeight,
-					cloth.top + (stripe + 1) * stripeHeight,
-				)}
+				d={describeBand({
+					from: cloth.top + stripe * stripeHeight,
+					to: cloth.top + (stripe + 1) * stripeHeight,
+				})}
 				fill={stripe % 2 === 0 ? flagColours.red.lit : flagColours.white.lit}
 			/>
 		))}
 		<path
-			d={describeBand(cloth.top, cloth.top + cantonHeight, cloth.left, cantonRight)}
+			d={describeBand({ from: cloth.top, to: cloth.top + cantonHeight, right: cantonRight })}
 			fill={flagColours.blue.lit}
 		/>
 		{[
@@ -74,17 +85,17 @@ export const FlagDrawing = () => (
 		].map(([cx, cy]) => (
 			<polygon
 				key={`${cx} ${cy}`}
-				points={describeStarPoints(cx, cy - findLift(cx), 3)}
+				points={describeStarPoints({ cx, cy: cy - findLift(cx), reach: 3 })}
 				fill={flagColours.white.lit}
 			/>
 		))}
 		<path
-			d={describeBand(cloth.top, cloth.top + cloth.height, waveTrough.left, waveTrough.right)}
+			d={describeBand({ from: cloth.top, to: cloth.top + cloth.height, ...waveTrough })}
 			fill="#000000"
 			opacity="0.16"
 		/>
 		<path
-			d={describeBand(cloth.top, cloth.top + cloth.height)}
+			d={describeBand({ from: cloth.top, to: cloth.top + cloth.height })}
 			fill="none"
 			stroke={outlineColour}
 			strokeWidth="1.8"

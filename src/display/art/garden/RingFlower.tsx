@@ -7,6 +7,6 @@ import { flowerColours } from './flowerColours';
  */
 export const RingFlower = () => (
 	<g transform="rotate(90 18 18)">
-		<FlowerDrawing cx={18} cy={18} petal={6.4} colours={flowerColours[0]} />
+		<FlowerDrawing cx={18} cy={18} petalLength={6.4} colours={flowerColours[0]} />
 	</g>
 );

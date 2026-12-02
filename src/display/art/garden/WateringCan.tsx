@@ -1,4 +1,5 @@
 import { outlineColour } from '../drawing';
+import { OutlinedLines } from '../OutlinedLines';
 
 // The watering can's painted blue, lit and in shade, and the water's blue.
 const canColours = { lit: '#4aa8d8', shade: '#2f7fb0', water: '#9fdcff' };
@@ -11,8 +12,11 @@ const canColours = { lit: '#4aa8d8', shade: '#2f7fb0', water: '#9fdcff' };
 export const WateringCanDrawing = () => (
 	<>
 		<ellipse cx="64" cy="86" rx="32" ry="3.5" fill="#000000" opacity="0.3" />
-		<path d="M50 36 L18 18" stroke={outlineColour} strokeWidth="9" strokeLinecap="round" />
-		<path d="M50 36 L18 18" stroke={canColours.shade} strokeWidth="6" strokeLinecap="round" />
+		<OutlinedLines
+			lines={[{ d: 'M50 36 L18 18', colour: canColours.shade }]}
+			width={6}
+			outlineWidth={9}
+		/>
 		<path
 			d="M8 8 L22 12 L16 26 Z"
 			fill={canColours.lit}
@@ -26,19 +30,15 @@ export const WateringCanDrawing = () => (
 			strokeWidth="2.6"
 			strokeLinecap="round"
 		/>
-		<path
-			d="M66 30 C 66 12, 98 12, 98 34 C 98 44, 94 52, 88 56"
-			fill="none"
-			stroke={outlineColour}
-			strokeWidth="9"
-			strokeLinecap="round"
-		/>
-		<path
-			d="M66 30 C 66 12, 98 12, 98 34 C 98 44, 94 52, 88 56"
-			fill="none"
-			stroke={canColours.shade}
-			strokeWidth="5.6"
-			strokeLinecap="round"
+		<OutlinedLines
+			lines={[
+				{
+					d: 'M66 30 C 66 12, 98 12, 98 34 C 98 44, 94 52, 88 56',
+					colour: canColours.shade,
+				},
+			]}
+			width={5.6}
+			outlineWidth={9}
 		/>
 		<path d="M44 34 C 44 26, 92 26, 92 34 L 90 82 H 46 Z" fill={canColours.lit} />
 		<path d="M74 28 C 86 28, 92 30, 92 34 L 90 82 H 74 Z" fill={canColours.shade} />

@@ -1,4 +1,5 @@
 import { outlineColour } from '../drawing';
+import { OutlinedLines } from '../OutlinedLines';
 
 // The marks round a clock face, one for each hour, the quarter hours longer, from the centre given.
 const describeHourMarks = ({ cx, cy, outer, short, long }: Record<string, number>) =>
@@ -17,17 +18,10 @@ const describeHourMarks = ({ cx, cy, outer, short, long }: Record<string, number
 export const MidnightClock = () => (
 	<svg viewBox="0 0 100 108" className="h-full overflow-visible">
 		<ellipse cx="50" cy="104" rx="30" ry="3.5" fill="#000000" opacity="0.3" />
-		<path
-			d="M28 86 L22 100 M72 86 L78 100"
-			stroke={outlineColour}
-			strokeWidth="5"
-			strokeLinecap="round"
-		/>
-		<path
-			d="M28 86 L22 100 M72 86 L78 100"
-			stroke="#c99a12"
-			strokeWidth="3"
-			strokeLinecap="round"
+		<OutlinedLines
+			lines={[{ d: 'M28 86 L22 100 M72 86 L78 100', colour: '#c99a12' }]}
+			width={3}
+			outlineWidth={5}
 		/>
 		{/* The bell on top, then the rim: lit on the left, shaded on the right. */}
 		<circle cx="50" cy="10" r="6" fill="#ffd76a" stroke={outlineColour} strokeWidth="1.6" />

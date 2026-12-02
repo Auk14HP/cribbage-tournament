@@ -17,6 +17,9 @@ const [firstBorderedTvTheme] = listTvThemes().filter((tvTheme) => tvTheme !== 'c
  */
 export const layoutTvThemeMenuNames = [tvThemeNames.classic, tvThemeNames[firstBorderedTvTheme]];
 
+// Returns the text given with every character a regular expression gives a meaning to escaped.
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /*
  * Picks a TV Theme from the TV section of the palette menu in the Organizer screen's header. Its
  * item is named for it and then its month, so the name is matched from the start: Summer is
@@ -25,8 +28,7 @@ export const layoutTvThemeMenuNames = [tvThemeNames.classic, tvThemeNames[firstB
 export const chooseTvTheme = async (organizer: Page, tvThemeName: string) => {
 	await organizer.getByRole('button', { name: 'Theme' }).click();
 	const tvSection = organizer.getByRole('group', { name: 'TV' });
-	const escapedName = tvThemeName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	const itemName = new RegExp(`^${escapedName}( [A-Z][a-z]{2})?$`);
+	const itemName = new RegExp(`^${escapeRegExp(tvThemeName)}( [A-Z][a-z]{2})?$`);
 	await tvSection.getByRole('menuitemradio', { name: itemName }).click();
 };
 

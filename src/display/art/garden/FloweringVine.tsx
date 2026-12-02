@@ -34,7 +34,7 @@ const HangingFlower = ({ place }: HangingProps) => (
 		<FlowerDrawing
 			cx={50}
 			cy={56}
-			petal={40}
+			petalLength={40}
 			colours={flowerColours[place % flowerColours.length]}
 		/>
 	</svg>

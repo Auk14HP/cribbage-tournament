@@ -3,6 +3,7 @@ import { outlineColour } from '../drawing';
 import { cornerSparkles } from '../sparklePlaces';
 import { Sparkles } from '../Sparkles';
 import { partyColoursInTurn } from './partyColours';
+import { OutlinedLines } from '../OutlinedLines';
 
 // How many rays the firework bursts into.
 const rayCount = 12;
@@ -11,13 +12,13 @@ const rayCount = 12;
 const rays = Array.from({ length: rayCount }, (_, ray) => {
 	const angle = (ray * 2 * Math.PI) / rayCount;
 	const reach = ray % 2 === 0 ? 38 : 30;
-	const at = (radius: number) => ({
+	const findPointAtRadius = (radius: number) => ({
 		x: Number((50 + radius * Math.sin(angle)).toFixed(2)),
 		y: Number((50 - radius * Math.cos(angle)).toFixed(2)),
 	});
 	return {
-		start: at(10),
-		end: at(reach),
+		start: findPointAtRadius(10),
+		end: findPointAtRadius(reach),
 		colour: partyColoursInTurn[ray % partyColoursInTurn.length],
 	};
 });
@@ -31,32 +32,24 @@ const sparkleColour = '#fff3c4';
  */
 export const Firework = ({ isMoving }: MovingProps) => (
 	<svg viewBox="0 0 100 100" className="h-full overflow-visible">
-		{rays.map(({ start, end }) => (
-			<path
+		<OutlinedLines
+			lines={rays.map(({ start, end, colour }) => ({
+				d: `M${start.x} ${start.y} L${end.x} ${end.y}`,
+				colour,
+			}))}
+			width={3.6}
+			outlineWidth={6}
+		/>
+		{rays.map(({ end, colour }) => (
+			<circle
 				key={`${end.x} ${end.y}`}
-				d={`M${start.x} ${start.y} L${end.x} ${end.y}`}
+				cx={end.x}
+				cy={end.y}
+				r="4"
+				fill={colour}
 				stroke={outlineColour}
-				strokeWidth="6"
-				strokeLinecap="round"
+				strokeWidth="1.2"
 			/>
-		))}
-		{rays.map(({ start, end, colour }) => (
-			<g key={`${end.x} ${end.y}`}>
-				<path
-					d={`M${start.x} ${start.y} L${end.x} ${end.y}`}
-					stroke={colour}
-					strokeWidth="3.6"
-					strokeLinecap="round"
-				/>
-				<circle
-					cx={end.x}
-					cy={end.y}
-					r="4"
-					fill={colour}
-					stroke={outlineColour}
-					strokeWidth="1.2"
-				/>
-			</g>
 		))}
 		<circle cx="50" cy="50" r="7" fill="#fff3c4" stroke={outlineColour} strokeWidth="1.4" />
 		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
