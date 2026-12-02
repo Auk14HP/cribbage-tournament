@@ -134,8 +134,9 @@
  * (muted), the Fun Fact (fun-fact), a place held for a Bye Player (held), a Match's loser, faded below the names
  * (lost), a Match card's border and a bracket line (line), the path of a Player still in the bracket (path), the
  * countdown ring's filling (ring) and track (ring-track), and the two colours the TV Theme is known by, split
- * corner to corner in its swatch in the palette menu (swatch-first and swatch-second). Names, headings and bracket text read at 7:1 or
- * more on what is behind them, secondary text and a loser at 4.5:1 (e2e/tv-theme.spec.ts).
+ * corner to corner in its swatch in the palette menu (swatch-first and swatch-second). Names, headings and
+ * bracket text read at 7:1 or more on what is behind them, secondary text and a loser at 4.5:1
+ * (e2e/tv-theme.spec.ts).
  *
  * Every TV Theme but Classic draws a border along the top of the safe area, in a band --tv-border-band tall that
  * the screens start below. A heading set solid, with no line spacing (the House Rules' and the brackets'), has
@@ -172,8 +173,8 @@
 		--tv-path: var(--color-green-400);
 		--tv-ring: var(--color-white);
 		--tv-ring-track: var(--color-gray-700);
-		--tv-swatch-first: var(--color-black);
-		--tv-swatch-second: var(--color-yellow-300);
+		--tv-swatch-first: var(--tv-ground);
+		--tv-swatch-second: var(--tv-highlight);
 		--tv-border-band: 0px;
 		--tv-heading-clearance: 0px;
 		--tv-largest-bracket-leading: 1.15;
@@ -280,8 +281,8 @@
 		--tv-path: #ffd23f;
 		--tv-ring: #ff7b7b;
 		--tv-ring-track: #2c4434;
-		--tv-swatch-first: #e04848;
-		--tv-swatch-second: #3aa05a;
+		--tv-swatch-first: #3aa05a;
+		--tv-swatch-second: #e04848;
 	}
 }
 

@@ -2,7 +2,7 @@ import type { MovingProps } from '../artwork';
 import { outlineColour } from '../drawing';
 import { cornerSparkles } from '../sparklePlaces';
 import { Sparkles } from '../Sparkles';
-import { partyColours } from './partyColours';
+import { partyColoursInTurn } from './partyColours';
 
 // How many rays the firework bursts into.
 const rayCount = 12;
@@ -15,7 +15,11 @@ const rays = Array.from({ length: rayCount }, (_, ray) => {
 		x: Number((50 + radius * Math.sin(angle)).toFixed(2)),
 		y: Number((50 - radius * Math.cos(angle)).toFixed(2)),
 	});
-	return { start: at(10), end: at(reach), colour: partyColours[ray % partyColours.length] };
+	return {
+		start: at(10),
+		end: at(reach),
+		colour: partyColoursInTurn[ray % partyColoursInTurn.length],
+	};
 });
 
 // The champagne gold of the sparkles round the firework.

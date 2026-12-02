@@ -12,11 +12,11 @@ const tube = 'M24 76 L58 52 C 74 41, 86 30, 80 19 C 75 10, 62 13, 66 23';
  * inside the picture, so none reaches past the motif into the TV's margin.
  */
 const confetti = [
-	{ x: 88, y: 8, turn: -25, colour: partyColours[1] },
-	{ x: 90, y: 32, turn: 30, colour: partyColours[0] },
-	{ x: 48, y: 14, turn: 15, colour: partyColours[3] },
-	{ x: 88, y: 46, turn: -40, colour: partyColours[2] },
-	{ x: 60, y: 2, turn: 50, colour: partyColours[0] },
+	{ x: 88, y: 8, turn: -25, colour: partyColours.lilac },
+	{ x: 92, y: 32, turn: 30, colour: partyColours.gold },
+	{ x: 48, y: 14, turn: 15, colour: partyColours.pink },
+	{ x: 88, y: 46, turn: -40, colour: partyColours.sky },
+	{ x: 60, y: 6, turn: 50, colour: partyColours.gold },
 ];
 
 /*
@@ -38,13 +38,19 @@ export const PartyBlowerDrawing = () => (
 		<path
 			d={tube}
 			fill="none"
-			stroke="#ff8fb3"
+			stroke={partyColours.pink}
 			strokeWidth="11"
 			strokeLinecap="round"
 			strokeLinejoin="round"
 		/>
-		<path d={tube} fill="none" stroke="#c7b3ff" strokeWidth="11" strokeDasharray="5 7" />
-		{/* The underside of the tube's straight run, in shade, beside tube's first segment. */}
+		<path
+			d={tube}
+			fill="none"
+			stroke={partyColours.lilac}
+			strokeWidth="11"
+			strokeDasharray="5 7"
+		/>
+		{/* The underside of the tube's straight run from the mouthpiece, in shade. */}
 		<path
 			d="M25.5 79 L59.5 55"
 			fill="none"
@@ -58,7 +64,7 @@ export const PartyBlowerDrawing = () => (
 			width="24"
 			height="12"
 			rx="4"
-			fill="#ffd76a"
+			fill={partyColours.gold}
 			stroke={outlineColour}
 			strokeWidth="1.8"
 			transform="rotate(-35 18 82)"

@@ -1,7 +1,7 @@
 import type { MovingProps } from '../artwork';
 import { describeTwinkle, outlineColour } from '../drawing';
 import { Garland, hangingClass, type HangingProps } from '../Garland';
-import { partyColours } from './partyColours';
+import { partyColoursInTurn } from './partyColours';
 
 // How many dips the streamers make along the top of the TV, whatever its width.
 const dipCount = 24;
@@ -11,9 +11,9 @@ const dipCount = 24;
  * twinkling when allowed to move, and two flat paper pieces tumbling either side of it.
  */
 const Confetti = ({ place, isMoving }: HangingProps) => {
-	const sequin = partyColours[(place + 1) % partyColours.length];
-	const paperLeft = partyColours[(place + 2) % partyColours.length];
-	const paperRight = partyColours[(place + 3) % partyColours.length];
+	const sequin = partyColoursInTurn[(place + 1) % partyColoursInTurn.length];
+	const paperLeft = partyColoursInTurn[(place + 2) % partyColoursInTurn.length];
+	const paperRight = partyColoursInTurn[(place + 3) % partyColoursInTurn.length];
 	const { className, style } = describeTwinkle({ isMoving, place, glowColour: sequin });
 	return (
 		<svg viewBox="0 0 20 30" className={hangingClass}>
@@ -65,7 +65,7 @@ const Confetti = ({ place, isMoving }: HangingProps) => {
 export const Streamers = ({ isMoving }: MovingProps) => (
 	<Garland
 		dipCount={dipCount}
-		wireColours={partyColours}
+		wireColours={partyColoursInTurn}
 		wireClass="border-b-[0.4cqh]"
 		Hanging={Confetti}
 		isMoving={isMoving}
