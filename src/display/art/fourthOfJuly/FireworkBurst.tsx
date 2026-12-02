@@ -8,7 +8,7 @@ const trailCount = 15;
  * The colours of the trails in turn: red, white and a sky blue, since the flag's own blue would be
  * lost against the TV's blue ground.
  */
-const trailColours = [flagColours.red.lit, flagColours.white.lit, '#9cc3ff'];
+const trailColours = [flagColours.red.lit, flagColours.white.lit, flagColours.skyBlue];
 
 /*
  * Returns the trails of a burst centred on the place given, reaching the radius given: each a

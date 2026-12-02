@@ -23,8 +23,12 @@ const pleats = Array.from({ length: pleatCount }, (_, pleat) => {
 	const from = pleat / pleatCount;
 	const to = (pleat + 1) / pleatCount;
 	const colour = pleat % 2 === 0 ? flagColours.red : flagColours.white;
+	const innerFrom = describePoint({ share: from, radius: middleRadius });
+	const outerFrom = describePoint({ share: from, radius: fanRadius });
+	const outerTo = describePoint({ share: to, radius: fanRadius });
+	const innerTo = describePoint({ share: to, radius: middleRadius });
 	return {
-		d: `M${describePoint({ share: from, radius: middleRadius })} L${describePoint({ share: from, radius: fanRadius })} A ${fanRadius} ${fanRadius} 0 0 0 ${describePoint({ share: to, radius: fanRadius })} L${describePoint({ share: to, radius: middleRadius })} Z`,
+		d: `M${innerFrom} L${outerFrom} A ${fanRadius} ${fanRadius} 0 0 0 ${outerTo} L${innerTo} Z`,
 		fill: pleat < pleatCount / 2 ? colour.lit : colour.shade,
 	};
 });

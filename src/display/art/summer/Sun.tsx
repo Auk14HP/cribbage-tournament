@@ -13,9 +13,12 @@ const describeRays = (cx: number, cy: number, radius: number) =>
 		const reach = radius * (ray % 2 === 0 ? 1.55 : 1.35);
 		const halfBase = Math.PI / rayCount / 1.6;
 		const baseDistance = radius * 0.9;
-		const describePoint = (distance: number, pointAngle: number) =>
-			`${(cx + distance * Math.sin(pointAngle)).toFixed(2)} ${(cy - distance * Math.cos(pointAngle)).toFixed(2)}`;
-		return `M${describePoint(baseDistance, angle - halfBase)} L${describePoint(reach, angle)} L${describePoint(baseDistance, angle + halfBase)} Z`;
+		const describePoint = ({ distance, turn }: { distance: number; turn: number }) =>
+			`${(cx + distance * Math.sin(turn)).toFixed(2)} ${(cy - distance * Math.cos(turn)).toFixed(2)}`;
+		const baseStart = describePoint({ distance: baseDistance, turn: angle - halfBase });
+		const tip = describePoint({ distance: reach, turn: angle });
+		const baseEnd = describePoint({ distance: baseDistance, turn: angle + halfBase });
+		return `M${baseStart} L${tip} L${baseEnd} Z`;
 	}).join(' ');
 
 /*

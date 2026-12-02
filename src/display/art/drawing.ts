@@ -1,4 +1,4 @@
-// What every TV Theme's artwork shares: its outline, its shade, and how its lights twinkle.
+// What every TV Theme's artwork shares: its outline, shade, and how lights and sparkles twinkle.
 import type { CSSProperties } from 'react';
 
 // The colour of the dark line round every shape, so the artwork reads as drawn rather than cut out.
