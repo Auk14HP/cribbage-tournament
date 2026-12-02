@@ -37,6 +37,15 @@ describe('the TV Theme', () => {
 		expect(tvThemesByMonth).toEqual(['newYear', 'valentines', 'stPatricks', 'spring']);
 	});
 
+	it('is Garden in May, Summer in June, Fourth of July in July and Late Summer in August', () => {
+		const tvThemesByMonth = [4, 5, 6, 7].map((month) => {
+			const tournament = registerOn(new Date(2027, month, 12, 19, 30));
+			return findTvTheme(tournament, novemberNight);
+		});
+
+		expect(tvThemesByMonth).toEqual(['garden', 'summer', 'fourthOfJuly', 'lateSummer']);
+	});
+
 	it('lists Classic first, then each month’s in calendar order, for the palette menu', () => {
 		expect(listTvThemes().map((tvTheme) => tvThemeNames[tvTheme])).toEqual([
 			'Classic',
@@ -44,6 +53,10 @@ describe('the TV Theme', () => {
 			'Valentine’s',
 			'St. Patrick’s',
 			'Spring',
+			'Garden',
+			'Summer',
+			'Fourth of July',
+			'Late Summer',
 			'Christmas',
 		]);
 	});

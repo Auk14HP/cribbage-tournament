@@ -13,6 +13,7 @@ Done when `npm run check` and `npm run e2e` pass, and every TV screen in the new
 
 ## Colours
 
+- **Ground** (`--tv-ground`) is the month's own colour, as saturated as the text's contrast allows: Garden's fuchsia plum, Late Summer's burnt sienna. A ground dark enough to read as near black, or a muddy brown or olive, looks like a dull Classic rather than the month.
 - **Text**: names, headings and bracket text read at 7:1 on what is behind them; secondary text and a Match's loser at 4.5:1. `e2e/tv-theme.spec.ts` measures every TV screen.
 - **Plain bracket lines** (`--tv-line`) read at 3:1 or more on the ground, faint enough to sit behind the path. Nothing measures this: check it when choosing.
 - **The winners' path** (`--tv-path`) is a colour that means winning, never one that reads as losing or danger (red), and stands apart from the plain lines in lightness, not hue alone: a green path beside green-grey lines reads as one colour from across the room.
@@ -23,6 +24,7 @@ Done when `npm run check` and `npm run e2e` pass, and every TV screen in the new
 
 - Our own SVG, in the style every TV Theme shares: flat colours, a darker side for shade, a dark outline (`outlineColour` in `src/display/art/drawing.ts`), and a white glint only on what is round and glossy, such as a bulb or a bauble. A glint on a flat or faceted shape reads as a smudge.
 - It goes only where `src/display/TvThemeArt.tsx` places it: the border band, beside a title, in the countdown ring's hole, and beside each champion's name. `e2e/tv-theme.spec.ts` fails a piece that covers text or the ring, or leaves the safe area.
+- A **ring motif** is drawn barely bigger than a capital letter, so it needs a pattern or silhouette that names it at that size: Summer's beach ball reads there, where its sun was a plain yellow disc.
 - What twinkles uses `describeTwinkle` with the piece's own colour as its glow. It moves only on the TV, never under reduced motion, and never in the thumbnail or the Bracket peek.
 
 ## Looking at it

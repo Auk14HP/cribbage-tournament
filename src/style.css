@@ -266,6 +266,91 @@
 		--tv-swatch-second: #52b864;
 	}
 
+	/*
+	 * Garden: a deep fuchsia plum, as bright as a ground can be under white names, buttercup yellow for what the
+	 * room looks for, a fresh leaf-green path far lighter than the mauve lines, and a flowering vine along the top.
+	 */
+	[data-tv-theme='garden'] {
+		--tv-ground: #4a1259;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffd84d;
+		--tv-on-champion: #4a1259;
+		--tv-muted: #f0dcf3;
+		--tv-fun-fact: #f5e8f7;
+		--tv-held: #dcbfe2;
+		--tv-lost: #c9a3d1;
+		--tv-on-champion-lost: #5a2a64;
+		--tv-line: #9a6aa6;
+		--tv-path: #9be58f;
+		--tv-ring: #7ee08a;
+		--tv-ring-track: #5e2a6e;
+		--tv-swatch-first: #4aa8d8;
+		--tv-swatch-second: #b98cf2;
+	}
+
+	/* Summer: a deep sea blue, sunshine yellow for what the room looks for, and sun-ray bunting along the top. */
+	[data-tv-theme='summer'] {
+		--tv-ground: #062838;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffd84d;
+		--tv-on-champion: #062838;
+		--tv-muted: #d3e7ee;
+		--tv-fun-fact: #e2f0f4;
+		--tv-held: #b3cfd9;
+		--tv-lost: #93b6c3;
+		--tv-on-champion-lost: #4a4320;
+		--tv-line: #4c7889;
+		--tv-path: #ffd84d;
+		--tv-ring: #ff9f2e;
+		--tv-ring-track: #1c4252;
+		--tv-swatch-first: #ff9f2e;
+		--tv-swatch-second: #2ec4d6;
+	}
+
+	/*
+	 * Fourth of July: a navy blue, gold for what the room looks for, and stars-and-stripes bunting along the top. The
+	 * winners' path is gold, since a red path would read as losing.
+	 */
+	[data-tv-theme='fourthOfJuly'] {
+		--tv-ground: #0c1a3a;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffd23f;
+		--tv-on-champion: #0c1a3a;
+		--tv-muted: #d6deef;
+		--tv-fun-fact: #e4e9f5;
+		--tv-held: #b6c2dc;
+		--tv-lost: #98a7c9;
+		--tv-on-champion-lost: #3a3f5e;
+		--tv-line: #5a6b9a;
+		--tv-path: #ffd23f;
+		--tv-ring: #ff6b62;
+		--tv-ring-track: #27365e;
+		--tv-swatch-first: #3b6fd8;
+		--tv-swatch-second: #e8453c;
+	}
+
+	/*
+	 * Late Summer: a burnt-sienna sunset, sunflower gold for what the room looks for, a fresh green path far lighter
+	 * than the clay lines, and sunflowers along the top.
+	 */
+	[data-tv-theme='lateSummer'] {
+		--tv-ground: #5c240a;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffd23f;
+		--tv-on-champion: #5c240a;
+		--tv-muted: #fbe3cf;
+		--tv-fun-fact: #fdeee2;
+		--tv-held: #ecc9ad;
+		--tv-lost: #e0b08c;
+		--tv-on-champion-lost: #6a3410;
+		--tv-line: #b0714a;
+		--tv-path: #b8ef7a;
+		--tv-ring: #ffd23f;
+		--tv-ring-track: #7d3a18;
+		--tv-swatch-first: #ffc928;
+		--tv-swatch-second: #c0622a;
+	}
+
 	/* Christmas: a deep pine green, gold for what the room looks for, and a string of lights along the top. */
 	[data-tv-theme='christmas'] {
 		--tv-ground: #0c2418;
