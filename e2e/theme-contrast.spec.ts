@@ -21,10 +21,16 @@ import { chooseTvTheme } from './tvTheme';
  * window, scrolling inside it, and the palette button is as tall as the buttons beside it.
  */
 
+// Opens the palette menu in the Organizer screen's header, and returns it.
+const openThemeMenu = async (page: Page) => {
+	await page.getByRole('button', { name: 'Theme' }).click();
+	return page.getByRole('menu', { name: 'Theme' });
+};
+
 // Picks a theme from the palette menu in the Organizer screen's header.
 const chooseTheme = async (page: Page, themeName: 'Same as laptop' | 'Light' | 'Dark') => {
-	await page.getByRole('button', { name: 'Theme' }).click();
-	await page.getByRole('menuitemradio', { name: themeName }).click();
+	const themeMenu = await openThemeMenu(page);
+	await themeMenu.getByRole('menuitemradio', { name: themeName }).click();
 };
 
 /*
@@ -54,7 +60,7 @@ const expectReadableText = async (page: Page, moment: string) => {
  */
 const expectEveryPhaseReadable = async (page: Page) => {
 	await page.goto('/?players=9&boards=4');
-	await page.getByRole('button', { name: 'Theme' }).click();
+	await openThemeMenu(page);
 	await expectReadableText(page, 'registration, theme menu open');
 	await page.keyboard.press('Escape');
 	await page.getByLabel('Player name').fill('Dave K.');
@@ -206,27 +212,43 @@ test('moves nothing in the header when the theme menu opens or closes', async ({
 	});
 });
 
-// A laptop window shorter than the theme menu's every choice: the menu has to scroll inside it.
-const shortWindow = { width: 1280, height: 560 };
+/*
+ * Laptop windows too short to show every choice in the theme menu at once: a wide one, and a
+ * narrower one whose header is taller, its buttons' labels wrapping, so the menu starts lower.
+ */
+const shortWindows = [
+	{ width: 1280, height: 560 },
+	{ width: 800, height: 560 },
+];
 
-test('keeps the theme menu inside a short window, each choice on one line, scrolling to the last', async ({
-	page,
-}) => {
-	await page.setViewportSize(shortWindow);
-	await page.goto('/');
-	await page.getByRole('button', { name: 'Theme' }).click();
-	const themeMenu = page.getByRole('menu', { name: 'Theme' });
-	const choices = themeMenu.getByRole('menuitemradio');
+for (const shortWindow of shortWindows) {
+	test(`keeps the theme menu inside the ${shortWindow.width}×${shortWindow.height} window, each choice on one line, scrolling to the first and last`, async ({
+		page,
+	}) => {
+		await page.setViewportSize(shortWindow);
+		await page.goto('/');
+		const themeMenu = await openThemeMenu(page);
+		const choices = themeMenu.getByRole('menuitemradio');
+		const firstChoice = choices.first();
+		const lastChoice = choices.last();
 
-	const menuBox = await themeMenu.boundingBox();
-	expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(shortWindow.height);
-	const [firstHeight, ...otherHeights] = await measureHeights(await choices.all());
-	expect(new Set(otherHeights)).toEqual(new Set([firstHeight]));
+		const menuBox = await themeMenu.boundingBox();
+		expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(shortWindow.height);
+		/*
+		 * Every choice as tall as every other: one line each, since Light, a single word, can't
+		 * wrap.
+		 */
+		const [firstHeight, ...otherHeights] = await measureHeights(await choices.all());
+		expect(new Set(otherHeights)).toEqual(new Set([firstHeight]));
 
-	await page.keyboard.press('End');
-	await expect(choices.last()).toBeFocused();
-	await expect(choices.last()).toBeInViewport({ ratio: 1 });
-});
+		await page.keyboard.press('End');
+		await expect(lastChoice).toBeFocused();
+		await expect(lastChoice).toBeInViewport({ ratio: 1 });
+		await page.keyboard.press('Home');
+		await expect(firstChoice).toBeFocused();
+		await expect(firstChoice).toBeInViewport({ ratio: 1 });
+	});
+}
 
 test('draws the header’s buttons at one height, the palette button too', async ({ page }) => {
 	await page.goto('/');
