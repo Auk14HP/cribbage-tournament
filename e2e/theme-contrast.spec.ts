@@ -17,8 +17,8 @@ import { chooseTvTheme } from './tvTheme';
  * The Organizer screen's themes, in a real browser: every phase's text is readable in Light,
  * Dark, and Same as laptop with the laptop set light or dark; the screen draws in Inter served
  * with the app; and the TV keeps its TV Theme whatever the Organizer's theme. The header holding
- * the theme menu is checked here too: opening the menu moves nothing, and the palette button is
- * as tall as the buttons beside it.
+ * the theme menu is checked here too: opening the menu moves nothing, the menu fits a short
+ * window, scrolling inside it, and the palette button is as tall as the buttons beside it.
  */
 
 // Picks a theme from the palette menu in the Organizer screen's header.
@@ -204,6 +204,28 @@ test('moves nothing in the header when the theme menu opens or closes', async ({
 		await page.keyboard.press('Escape');
 		await expect(themeMenu).toBeHidden();
 	});
+});
+
+// A laptop window shorter than the theme menu's every choice: the menu has to scroll inside it.
+const shortWindow = { width: 1280, height: 560 };
+
+test('keeps the theme menu inside a short window, each choice on one line, scrolling to the last', async ({
+	page,
+}) => {
+	await page.setViewportSize(shortWindow);
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Theme' }).click();
+	const themeMenu = page.getByRole('menu', { name: 'Theme' });
+	const choices = themeMenu.getByRole('menuitemradio');
+
+	const menuBox = await themeMenu.boundingBox();
+	expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(shortWindow.height);
+	const [firstHeight, ...otherHeights] = await measureHeights(await choices.all());
+	expect(new Set(otherHeights)).toEqual(new Set([firstHeight]));
+
+	await page.keyboard.press('End');
+	await expect(choices.last()).toBeFocused();
+	await expect(choices.last()).toBeInViewport({ ratio: 1 });
 });
 
 test('draws the header’s buttons at one height, the palette button too', async ({ page }) => {
