@@ -6,8 +6,8 @@ import { flagColours } from './colours';
 import { StarDrawing } from './Star';
 
 /*
- * The Fourth of July's motif for the Losers Bracket's champion: a large blue star, sparkles
- * twinkling round it.
+ * The Fourth of July's motif for the Losers Bracket's champion: a large white star, as the flag's
+ * stars are, sparkles twinkling round it.
  */
 export const ChampionStar = ({ isMoving }: MovingProps) => (
 	<svg viewBox="0 0 100 100" className="h-full overflow-visible">
@@ -15,8 +15,8 @@ export const ChampionStar = ({ isMoving }: MovingProps) => (
 			cx={50}
 			cy={54}
 			reach={40}
-			lit={flagColours.blue.lit}
-			shade={flagColours.blue.shade}
+			lit={flagColours.white.lit}
+			shade={flagColours.white.shade}
 		/>
 		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
 	</svg>

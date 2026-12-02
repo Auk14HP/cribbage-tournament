@@ -308,23 +308,24 @@
 	}
 
 	/*
-	 * Fourth of July: a navy blue, gold for what the room looks for, and stars-and-stripes bunting along the top. The
-	 * winners' path is gold, since a red path would read as losing.
+	 * Fourth of July: a bright royal blue, the flag's own, kept apart from New Year's midnight; pale gold for what the
+	 * room looks for, deep enough on blue to read at 7:1; and stars-and-stripes bunting along the top. The winners'
+	 * path is gold, since a red path would read as losing.
 	 */
 	[data-tv-theme='fourthOfJuly'] {
-		--tv-ground: #0c1a3a;
+		--tv-ground: #1a3f9e;
 		--tv-ink: #ffffff;
-		--tv-highlight: #ffd23f;
-		--tv-on-champion: #0c1a3a;
-		--tv-muted: #d6deef;
-		--tv-fun-fact: #e4e9f5;
-		--tv-held: #b6c2dc;
-		--tv-lost: #98a7c9;
-		--tv-on-champion-lost: #3a3f5e;
-		--tv-line: #5a6b9a;
-		--tv-path: #ffd23f;
+		--tv-highlight: #ffe27a;
+		--tv-on-champion: #1a3f9e;
+		--tv-muted: #e2eaff;
+		--tv-fun-fact: #edf2ff;
+		--tv-held: #c9d6f7;
+		--tv-lost: #b4c6f0;
+		--tv-on-champion-lost: #2a4290;
+		--tv-line: #7f9be0;
+		--tv-path: #ffe27a;
 		--tv-ring: #ff6b62;
-		--tv-ring-track: #27365e;
+		--tv-ring-track: #11286b;
 		--tv-swatch-first: #3b6fd8;
 		--tv-swatch-second: #e8453c;
 	}

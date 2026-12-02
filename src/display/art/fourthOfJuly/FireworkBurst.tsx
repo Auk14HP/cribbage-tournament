@@ -4,8 +4,11 @@ import { flagColours } from './colours';
 // How many trails the burst throws out, red, white and blue in turn.
 const trailCount = 15;
 
-// The colours of the trails in turn.
-const trailColours = [flagColours.red.lit, flagColours.white.lit, flagColours.blue.lit];
+/*
+ * The colours of the trails in turn: red, white and a sky blue, since the flag's own blue would be
+ * lost against the TV's blue ground.
+ */
+const trailColours = [flagColours.red.lit, flagColours.white.lit, '#9cc3ff'];
 
 /*
  * Returns the trails of a burst centred on the place given, reaching the radius given: each a
