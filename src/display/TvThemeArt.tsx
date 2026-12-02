@@ -9,10 +9,18 @@
 import type { BracketName, TvTheme } from '../tournament';
 import type { TvThemeArtwork } from './art/artwork';
 import { christmasArtwork } from './art/christmas';
+import { newYearArtwork } from './art/newYear';
+import { springArtwork } from './art/spring';
+import { stPatricksArtwork } from './art/stPatricks';
+import { valentinesArtwork } from './art/valentines';
 import { useTvTheme } from './tvThemeContext';
 
 // Every TV Theme's artwork: each has its own but Classic, which has none.
 const artworks: Record<Exclude<TvTheme, 'classic'>, TvThemeArtwork> = {
+	newYear: newYearArtwork,
+	valentines: valentinesArtwork,
+	stPatricks: stPatricksArtwork,
+	spring: springArtwork,
 	christmas: christmasArtwork,
 };
 

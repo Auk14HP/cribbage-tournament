@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { funFacts } from './funFacts';
-import { christmasFunFacts } from './tvThemeFunFacts';
+import { tvThemeFunFacts } from './tvThemeFunFacts';
 
 // Every name slot a Fun Fact holds, such as "{A}", each counted once however often it appears.
 const listSlots = (fact: string): string[] => [...new Set(fact.match(/\{[^}]*\}/g) ?? [])];
 
 // Every Fun Fact written: the general ones and every TV Theme's own.
-const everyFunFact = [...funFacts, ...christmasFunFacts];
+const everyFunFact = [...funFacts, ...Object.values(tvThemeFunFacts).flat()];
 
 describe('the Fun Fact list', () => {
 	it('holds at least 150, enough for 30 minutes of registration at one every 12 seconds, each written once', () => {

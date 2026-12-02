@@ -1,4 +1,4 @@
-// What every piece of Christmas's artwork shares: its outline and how its lights twinkle.
+// What every TV Theme's artwork shares: its outline and how its lights and sparkles twinkle.
 import type { CSSProperties } from 'react';
 
 // The colour of the dark line round every shape, so the artwork reads as drawn rather than cut out.

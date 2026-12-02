@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
 	createTournament,
 	findTvTheme,
+	listTvThemes,
 	pickTvTheme,
 	registerPlayer,
+	tvThemeNames,
 	type Tournament,
 } from './index';
 import { expectOk } from './testSetup';
@@ -24,6 +26,26 @@ describe('the TV Theme', () => {
 
 		expect(findTvTheme(december, novemberNight)).toBe('christmas');
 		expect(findTvTheme(november, decemberNight)).toBe('classic');
+	});
+
+	it('is New Year in January, Valentine’s in February, St. Patrick’s in March and Spring in April', () => {
+		const tvThemesByMonth = [0, 1, 2, 3].map((month) => {
+			const tournament = registerOn(new Date(2027, month, 12, 19, 30));
+			return findTvTheme(tournament, novemberNight);
+		});
+
+		expect(tvThemesByMonth).toEqual(['newYear', 'valentines', 'stPatricks', 'spring']);
+	});
+
+	it('lists Classic first, then each month’s in calendar order, for the palette menu', () => {
+		expect(listTvThemes().map((tvTheme) => tvThemeNames[tvTheme])).toEqual([
+			'Classic',
+			'New Year',
+			'Valentine’s',
+			'St. Patrick’s',
+			'Spring',
+			'Christmas',
+		]);
 	});
 
 	it('is today’s month’s before the first Player registers', () => {

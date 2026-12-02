@@ -1,5 +1,6 @@
 import type { MovingProps } from '../artwork';
-import { describeTwinkle, outlineColour } from './drawing';
+import { describeTwinkle, outlineColour } from '../drawing';
+import { Garland, hangingClass, type HangingProps } from '../Garland';
 
 // The colours of the lights in turn, each with the darker shade of its far side.
 const lightColours = [
@@ -16,14 +17,11 @@ const lightCount = 28;
 const glassShape = 'M10 6 C 17 10, 17 22, 10 28 C 3 22, 3 10, 10 6 Z';
 
 // The bulb at the place given along the string, hanging from its socket in a soft glow.
-const Bulb = ({ place, isMoving }: { place: number; isMoving: boolean }) => {
+const Bulb = ({ place, isMoving }: HangingProps) => {
 	const { glass, shade } = lightColours[place % lightColours.length];
 	const { className, style } = describeTwinkle({ isMoving, place, glowColour: glass });
 	return (
-		<svg
-			viewBox="0 0 20 30"
-			className="absolute top-[0.9cqh] left-1/2 h-[2.1cqh] -translate-x-1/2 overflow-visible"
-		>
+		<svg viewBox="0 0 20 30" className={hangingClass}>
 			<g className={className} style={style}>
 				<circle cx="10" cy="18" r="10" fill={glass} opacity="0.16" />
 				<path d={glassShape} fill={glass} />
@@ -47,22 +45,16 @@ const Bulb = ({ place, isMoving }: { place: number; isMoving: boolean }) => {
 	);
 };
 
-// One length of wire, dipping between two hooks, with a bulb hanging at the bottom of the dip.
-const Dip = ({ place, isMoving }: { place: number; isMoving: boolean }) => (
-	<div className="relative h-full flex-1">
-		<div className="absolute inset-x-0 top-0 h-[1.2cqh] rounded-b-[50%] border-b-[0.22cqh] border-[#3d5a45]" />
-		<Bulb place={place} isMoving={isMoving} />
-	</div>
-);
-
 /*
- * Christmas's border: a string of lights along the top of the TV. Each dip of the wire takes an
- * equal share of the width, so the string spans any TV.
+ * Christmas's border: a string of lights along the top of the TV, a bulb hanging in each dip of
+ * the wire.
  */
 export const StringOfLights = ({ isMoving }: MovingProps) => (
-	<div className="flex h-[3cqh]">
-		{Array.from({ length: lightCount }, (_, place) => (
-			<Dip key={place} place={place} isMoving={isMoving} />
-		))}
-	</div>
+	<Garland
+		dipCount={lightCount}
+		wireColours={['#3d5a45']}
+		wireClass="border-b-[0.22cqh]"
+		Hanging={Bulb}
+		isMoving={isMoving}
+	/>
 );

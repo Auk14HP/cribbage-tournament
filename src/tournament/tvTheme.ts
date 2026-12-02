@@ -9,11 +9,19 @@ import type { Tournament, TvTheme } from './types';
 // The names the Organizer knows each TV Theme by.
 export const tvThemeNames: Record<TvTheme, string> = {
 	classic: 'Classic',
+	newYear: 'New Year',
+	valentines: 'Valentine’s',
+	stPatricks: 'St. Patrick’s',
+	spring: 'Spring',
 	christmas: 'Christmas',
 };
 
 // The month each TV Theme belongs to, 1 for January to 12 for December. Classic belongs to none.
 export const tvThemeMonths: Record<Exclude<TvTheme, 'classic'>, number> = {
+	newYear: 1,
+	valentines: 2,
+	stPatricks: 3,
+	spring: 4,
 	christmas: 12,
 };
 

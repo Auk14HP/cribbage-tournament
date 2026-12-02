@@ -122,6 +122,8 @@
 	--color-tv-path: var(--tv-path);
 	--color-tv-ring: var(--tv-ring);
 	--color-tv-ring-track: var(--tv-ring-track);
+	--color-tv-swatch-first: var(--tv-swatch-first);
+	--color-tv-swatch-second: var(--tv-swatch-second);
 }
 
 /*
@@ -130,9 +132,11 @@
  * the final's card once it has a champion (highlight), the champion's name on that card (on-champion) and the
  * loser's beside it (on-champion-lost), secondary text such as the date, a Round's name or an earlier House Rule
  * (muted), the Fun Fact (fun-fact), a place held for a Bye Player (held), a Match's loser, faded below the names
- * (lost), a Match card's border and a bracket line (line), the path of a Player still in the bracket (path), and
- * the countdown ring's filling (ring) and track (ring-track). Names, headings and bracket text read at 7:1 or
- * more on what is behind them, secondary text and a loser at 4.5:1 (e2e/tv-theme.spec.ts).
+ * (lost), a Match card's border and a bracket line (line), the path of a Player still in the bracket (path), the
+ * countdown ring's filling (ring) and track (ring-track), and the two colours the TV Theme is known by, split
+ * corner to corner in its swatch in the palette menu (swatch-first and swatch-second). Names, headings and
+ * bracket text read at 7:1 or more on what is behind them, secondary text and a loser at 4.5:1
+ * (e2e/tv-theme.spec.ts).
  *
  * Every TV Theme but Classic draws a border along the top of the safe area, in a band --tv-border-band tall that
  * the screens start below. A heading set solid, with no line spacing (the House Rules' and the brackets'), has
@@ -169,10 +173,97 @@
 		--tv-path: var(--color-green-400);
 		--tv-ring: var(--color-white);
 		--tv-ring-track: var(--color-gray-700);
+		--tv-swatch-first: var(--tv-ground);
+		--tv-swatch-second: var(--tv-highlight);
 		--tv-border-band: 0px;
 		--tv-heading-clearance: 0px;
 		--tv-largest-bracket-leading: 1.15;
 		--tv-largest-bracket-card-padding: 0.3cqh;
+	}
+
+	/* New Year: a midnight blue, champagne gold for what the room looks for, and streamers and confetti along the top. */
+	[data-tv-theme='newYear'] {
+		--tv-ground: #0b1230;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffd76a;
+		--tv-on-champion: #0b1230;
+		--tv-muted: #d6dbf0;
+		--tv-fun-fact: #e4e7f5;
+		--tv-held: #b8bfdc;
+		--tv-lost: #9ea6c8;
+		--tv-on-champion-lost: #3a3f5e;
+		--tv-line: #5f6a99;
+		--tv-path: #ffd76a;
+		--tv-ring: #c7b3ff;
+		--tv-ring-track: #262f57;
+		--tv-swatch-first: #ffd76a;
+		--tv-swatch-second: #c7b3ff;
+	}
+
+	/*
+	 * Valentine's: a deep wine, rose pink for what the room looks for, and a garland of hearts along the top. The
+	 * winners' path is gold, since a red or pink path would read as losing.
+	 */
+	[data-tv-theme='valentines'] {
+		--tv-ground: #2b0b19;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffb3cb;
+		--tv-on-champion: #2b0b19;
+		--tv-muted: #f2d7e0;
+		--tv-fun-fact: #f7e4ea;
+		--tv-held: #d9b9c4;
+		--tv-lost: #c69eac;
+		--tv-on-champion-lost: #6a2c42;
+		--tv-line: #925a70;
+		--tv-path: #ffd27a;
+		--tv-ring: #ff8fb3;
+		--tv-ring-track: #4a2032;
+		--tv-swatch-first: #e8435f;
+		--tv-swatch-second: #ff8fb3;
+	}
+
+	/*
+	 * St. Patrick's: a deep teal green, apart from Christmas's pine, gold for what the room looks for, and a garland
+	 * of shamrocks along the top.
+	 */
+	[data-tv-theme='stPatricks'] {
+		--tv-ground: #062a26;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffcc33;
+		--tv-on-champion: #062a26;
+		--tv-muted: #d2ebe3;
+		--tv-fun-fact: #e1f2ec;
+		--tv-held: #b2d0c6;
+		--tv-lost: #95bcb0;
+		--tv-on-champion-lost: #3d4a1a;
+		--tv-line: #4f7f74;
+		--tv-path: #ffcc33;
+		--tv-ring: #6fe38f;
+		--tv-ring-track: #1d4640;
+		--tv-swatch-first: #3fbf64;
+		--tv-swatch-second: #ffcc33;
+	}
+
+	/*
+	 * Spring: a dusky violet, daffodil yellow for what the room looks for, a fresh green path far lighter than the
+	 * violet-grey lines, and a blossom branch along the top.
+	 */
+	[data-tv-theme='spring'] {
+		--tv-ground: #1f1836;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffe36e;
+		--tv-on-champion: #1f1836;
+		--tv-muted: #e0dbef;
+		--tv-fun-fact: #ebe7f6;
+		--tv-held: #c3bcdb;
+		--tv-lost: #a9a1c9;
+		--tv-on-champion-lost: #4a4170;
+		--tv-line: #6d6596;
+		--tv-path: #9be58f;
+		--tv-ring: #ffa6c9;
+		--tv-ring-track: #3a3157;
+		--tv-swatch-first: #ffc1d9;
+		--tv-swatch-second: #52b864;
 	}
 
 	/* Christmas: a deep pine green, gold for what the room looks for, and a string of lights along the top. */
@@ -190,6 +281,8 @@
 		--tv-path: #ffd23f;
 		--tv-ring: #ff7b7b;
 		--tv-ring-track: #2c4434;
+		--tv-swatch-first: #3aa05a;
+		--tv-swatch-second: #e04848;
 	}
 }
 
