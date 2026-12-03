@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { listTvThemes, tvThemeNames } from '../src/tournament';
+import { openThemeMenu } from './themeMenu';
 
 /*
  * The TV Themes the browser tests draw the TV in, by the names the menu shows:
@@ -26,8 +27,8 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&
  * "Summer Jun", never "Late Summer Aug".
  */
 export const chooseTvTheme = async (organizer: Page, tvThemeName: string) => {
-	await organizer.getByRole('button', { name: 'Theme' }).click();
-	const tvSection = organizer.getByRole('group', { name: 'TV' });
+	const themeMenu = await openThemeMenu(organizer);
+	const tvSection = themeMenu.getByRole('group', { name: 'TV' });
 	const itemName = new RegExp(`^${escapeRegExp(tvThemeName)}( [A-Z][a-z]{2})?$`);
 	await tvSection.getByRole('menuitemradio', { name: itemName }).click();
 };

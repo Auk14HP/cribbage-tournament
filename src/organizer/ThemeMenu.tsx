@@ -13,13 +13,14 @@ import { listTvThemes, tvThemeMonths, tvThemeNames, type TvTheme } from '../tour
 import { quietButtons } from './classes';
 import { CheckIcon, PaletteIcon } from './ThemeMenuIcons';
 import { themeChoices, type Theme, type ThemeChoice } from './themes';
-import { useRoomBelow } from './useRoomBelow';
+import { useRoomInWindow } from './useRoomInWindow';
 
 /*
  * The menu floats below the button, over the screen, so opening it moves nothing. It scrolls
- * inside itself when its choices need more room than the window has below the button
- * (useRoomBelow), as the TV's twelve months and Classic do in a short window; the arrow keys
- * scroll the focused choice into view. Each choice's name stays on one line. The focused theme is
+ * inside itself when its choices need more room than the window has below its top
+ * (useRoomInWindow), as the TV's twelve months and Classic do in a short window, or one narrow
+ * enough that the header's buttons wrap and the menu starts lower; the arrow keys scroll the
+ * focused choice into view. Each choice's name stays on one line. The focused theme is
  * highlighted and outlined, the outline drawn inside its own box so the theme below it can't cover
  * its edge.
  */
@@ -147,7 +148,8 @@ export const ThemeMenu = ({
 	const menuId = useId();
 	const menuButton = useRef<HTMLButtonElement>(null);
 	const menuItems = useRef<(HTMLButtonElement | null)[]>([]);
-	const roomBelow = useRoomBelow(isOpen, menuButton);
+	const menu = useRef<HTMLDivElement>(null);
+	const roomInWindow = useRoomInWindow(isOpen, menu);
 
 	const closeAndFocusButton = () => {
 		setIsOpen(false);
@@ -244,11 +246,12 @@ export const ThemeMenu = ({
 			</button>
 			{isOpen && (
 				<div
+					ref={menu}
 					id={menuId}
 					role="menu"
 					aria-label="Theme"
 					className={menuClasses.menu}
-					style={{ maxHeight: roomBelow }}
+					style={{ maxHeight: roomInWindow }}
 				>
 					{sections.map((section, sectionIndex) => (
 						/*

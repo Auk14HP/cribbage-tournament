@@ -11,6 +11,7 @@ import {
 	test,
 	tvSizes,
 } from './setUpTournament';
+import { findThemeMenu, openThemeMenu } from './themeMenu';
 import { chooseTvTheme } from './tvTheme';
 
 /*
@@ -20,12 +21,6 @@ import { chooseTvTheme } from './tvTheme';
  * the theme menu is checked here too: opening the menu moves nothing, the menu fits a short
  * window, scrolling inside it, and the palette button is as tall as the buttons beside it.
  */
-
-// Opens the palette menu in the Organizer screen's header, and returns it.
-const openThemeMenu = async (page: Page) => {
-	await page.getByRole('button', { name: 'Theme' }).click();
-	return page.getByRole('menu', { name: 'Theme' });
-};
 
 // Picks a theme from the palette menu in the Organizer screen's header.
 const chooseTheme = async (page: Page, themeName: 'Same as laptop' | 'Light' | 'Dark') => {
@@ -200,10 +195,10 @@ test('moves nothing in the header when the theme menu opens or closes', async ({
 		...findHeaderButtons(page),
 		page.getByLabel('Player name'),
 	];
-	const themeMenu = page.getByRole('menu', { name: 'Theme' });
+	const themeMenu = findThemeMenu(page);
 
 	await expectNothingMoves(headerParts, async () => {
-		await page.getByRole('button', { name: 'Theme' }).click();
+		await openThemeMenu(page);
 		await expect(themeMenu).toBeVisible();
 	});
 	await expectNothingMoves(headerParts, async () => {
