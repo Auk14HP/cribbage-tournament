@@ -459,6 +459,9 @@ describe('the Winners Bracket screen', () => {
 	});
 });
 
+// How far a clock sync might set the clock back: less than a second, as on a laptop open all day.
+const clockSetBackMs = 50;
+
 describe('the TV cycle', () => {
 	it('holds Tonight’s Draw until Start, then with only the Winners Bracket shows it, with no countdown ring', () => {
 		vi.useFakeTimers();
@@ -528,6 +531,21 @@ describe('the TV cycle', () => {
 		expect(restartedCountdownRing).not.toBe(secondCountdownRing);
 		expect(restartedCountdownRing).toHaveStyle({ '--countdown-duration': '5s' });
 	});
+	it('moves on when the clock is set back a moment before a screen ends, as a clock sync does', () => {
+		vi.useFakeTimers();
+		const session = showDisplay();
+		saveTournament(session, playIntoLosersBracket());
+		waitSeconds(20);
+		expect(readHeading()).toBe('Losers Bracket');
+
+		waitSeconds(19.9);
+		vi.setSystemTime(Date.now() - clockSetBackMs);
+		waitSeconds(0.1);
+		waitSeconds(1);
+
+		expect(readHeading()).toBe('Winners Bracket');
+	});
+
 	it('shows the same screen with the same time left when the TV is reloaded mid-cycle', () => {
 		vi.useFakeTimers();
 		const session = showDisplay();

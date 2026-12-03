@@ -7,7 +7,11 @@ import { findTvScreenOnShow, type Tournament, type TvScreenOnShow } from './tour
 
 /*
  * Returns the screen the TV has on show, worked out from the Tournament and the clock. On Auto it
- * looks at the clock again the moment the screen's time is up, so the next screen shows.
+ * looks at the clock again the moment the screen's time is up, so the next screen shows. A timer
+ * can wake a little before the clock reaches the screen's end, when the clock has been set back,
+ * as a laptop's clock sync does over a day, or after the laptop sleeps: the screen and its end are
+ * then the same, so the timer is set again for what is left, rather than the TV holding the
+ * screen for good.
  */
 export const useTvScreenOnShow = (tournament: Tournament): TvScreenOnShow => {
 	// The time the screen on show was last worked out at.
@@ -21,7 +25,7 @@ export const useTvScreenOnShow = (tournament: Tournament): TvScreenOnShow => {
 		}
 		const timer = setTimeout(() => setNow(Date.now()), screenEnd - Date.now());
 		return () => clearTimeout(timer);
-	}, [screenEnd]);
+	}, [screenEnd, now]);
 	return screenOnShow;
 };
 
