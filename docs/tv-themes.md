@@ -41,6 +41,14 @@ PLAYERS=32 BOARDS=16 DRAW=1 START=1 LOSERS=1 TV_THEME=<Name> npm run screens
 
 Open each, then a full-size crop of each piece of artwork: at half size a glint or a path colour can't be judged. Check that the winners' path stands apart from the plain lines at a glance, and that every glint sits on something round and glossy.
 
+And a bracket part-played, its won Matches highlighted beside those still to play, which a bracket at Start or one played to its champion can't show:
+
+```bash
+PLAYERS=32 BOARDS=16 DRAW=1 START=1 RESULTS=12 TV_THEME=<Name> npm run screens
+```
+
+The PR shows, for each new TV Theme, `tv-registration`, `tv-house-rules`, `tv-draw`, `tv-started`, `tv-results` from the part-played run, `tv-losers-bracket` and `tv-champion`, so a reviewer sees what a won Match looks like in it. Both brackets draw a won Match alike, so the Winners Bracket part-played stands for both.
+
 ## Classic
 
 Classic is the TV as it always looked. `e2e/tv-classic.spec.ts` compares every TV screen in Classic with a saved picture, pixel by pixel, and fails when more than 20 pixels differ in any shade. The pictures differ by system, since the TV draws in the system's font: `-dev-darwin.png` from a Mac, `-dev-linux.png` from CI. CI never saves a picture (`updateSnapshots` in `playwright.config.ts`), and Playwright keeps what CI took only for a screen that already has a picture to compare with. To save the pictures for a new screen, or when Classic is meant to change:
