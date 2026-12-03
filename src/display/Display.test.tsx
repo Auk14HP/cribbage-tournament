@@ -61,6 +61,9 @@ const monday = new Date(2026, 10, 9, 19, 30);
 // An evening in December, whose TV Theme is Christmas.
 const decemberNight = new Date(2026, 11, 17, 19, 30);
 
+// How far a clock sync might set the clock back: less than a second, as on a laptop open all day.
+const clockSetBackMs = 50;
+
 afterEach(() => {
 	vi.useRealTimers();
 	cleanup();
@@ -459,9 +462,6 @@ describe('the Winners Bracket screen', () => {
 	});
 });
 
-// How far a clock sync might set the clock back: less than a second, as on a laptop open all day.
-const clockSetBackMs = 50;
-
 describe('the TV cycle', () => {
 	it('holds Tonight’s Draw until Start, then with only the Winners Bracket shows it, with no countdown ring', () => {
 		vi.useFakeTimers();
@@ -531,6 +531,7 @@ describe('the TV cycle', () => {
 		expect(restartedCountdownRing).not.toBe(secondCountdownRing);
 		expect(restartedCountdownRing).toHaveStyle({ '--countdown-duration': '5s' });
 	});
+
 	it('moves on when the clock is set back a moment before a screen ends, as a clock sync does', () => {
 		vi.useFakeTimers();
 		const session = showDisplay();
@@ -540,7 +541,9 @@ describe('the TV cycle', () => {
 
 		waitSeconds(19.9);
 		vi.setSystemTime(Date.now() - clockSetBackMs);
+		// The timer wakes on time, but the clock, set back, is short of the screen's end.
 		waitSeconds(0.1);
+		expect(readHeading()).toBe('Losers Bracket');
 		waitSeconds(1);
 
 		expect(readHeading()).toBe('Winners Bracket');

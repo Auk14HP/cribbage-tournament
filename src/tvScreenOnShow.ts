@@ -7,15 +7,19 @@ import { findTvScreenOnShow, type Tournament, type TvScreenOnShow } from './tour
 
 /*
  * Returns the screen the TV has on show, worked out from the Tournament and the clock. On Auto it
- * looks at the clock again the moment the screen's time is up, so the next screen shows. A timer
- * can wake a little before the clock reaches the screen's end, when the clock has been set back,
- * as a laptop's clock sync does over a day, or after the laptop sleeps: the screen and its end are
- * then the same, so the timer is set again for what is left, rather than the TV holding the
- * screen for good.
+ * looks at the clock again the moment the screen's time is up, so the next screen shows. When a
+ * clock sync has set the clock back a little, as a laptop's does over a day, the timer wakes
+ * before the clock reaches the screen's end: the same screen comes back with the same end, so a
+ * timer set again only when the end changed would never be set. Every look at the clock sets it
+ * again, for what is left, rather than the screen staying on show for good.
  */
 export const useTvScreenOnShow = (tournament: Tournament): TvScreenOnShow => {
-	// The time the screen on show was last worked out at.
-	const [now, setNow] = useState(() => Date.now());
+	/*
+	 * The time the screen on show was last worked out at, a fresh object each look, so a look at
+	 * the clock that reads the same time as the last still sets the timer again.
+	 */
+	const [lookedAt, setLookedAt] = useState(() => ({ time: Date.now() }));
+	const now = lookedAt.time;
 	const screenOnShow = findTvScreenOnShow(tournament, now);
 	const { secondsLeft } = screenOnShow;
 	const screenEnd = secondsLeft === undefined ? undefined : now + secondsLeft * 1000;
@@ -23,9 +27,9 @@ export const useTvScreenOnShow = (tournament: Tournament): TvScreenOnShow => {
 		if (screenEnd === undefined) {
 			return;
 		}
-		const timer = setTimeout(() => setNow(Date.now()), screenEnd - Date.now());
+		const timer = setTimeout(() => setLookedAt({ time: Date.now() }), screenEnd - Date.now());
 		return () => clearTimeout(timer);
-	}, [screenEnd, now]);
+	}, [screenEnd, lookedAt]);
 	return screenOnShow;
 };
 
