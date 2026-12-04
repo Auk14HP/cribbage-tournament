@@ -1,6 +1,5 @@
 import type { MovingProps } from '../artwork';
-import { cornerSparkles } from '../sparklePlaces';
-import { Sparkles } from '../Sparkles';
+import { ChampionFrame } from '../ChampionFrame';
 import { sparkleColour } from './ChampionPotOfGold';
 import { ShamrockDrawing } from './Shamrock';
 
@@ -9,8 +8,7 @@ import { ShamrockDrawing } from './Shamrock';
  * come back through the Losers Bracket, sparkles twinkling round it.
  */
 export const ChampionClover = ({ isMoving }: MovingProps) => (
-	<svg viewBox="0 0 100 100" className="h-full overflow-visible">
+	<ChampionFrame height={100} sparkleColour={sparkleColour} isMoving={isMoving}>
 		<ShamrockDrawing cx={50} cy={46} scale={0.36} leafCount={4} />
-		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
-	</svg>
+	</ChampionFrame>
 );

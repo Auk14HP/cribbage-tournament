@@ -1,7 +1,6 @@
 import type { MovingProps } from '../artwork';
 import { outlineColour } from '../drawing';
-import { cornerSparkles } from '../sparklePlaces';
-import { Sparkles } from '../Sparkles';
+import { ChampionFrame } from '../ChampionFrame';
 
 // The champion's star: a point of light and a point of shade on each of its five arms.
 const championStar = {
@@ -18,7 +17,7 @@ const sparkleColour = '#fff6cf';
  * sparkles twinkling round it.
  */
 export const ChampionStar = ({ isMoving }: MovingProps) => (
-	<svg viewBox="0 0 100 100" className="h-full overflow-visible">
+	<ChampionFrame height={100} sparkleColour={sparkleColour} isMoving={isMoving}>
 		<polygon points={championStar.outline} fill="#ffd23f" />
 		<path d={championStar.shade} fill="#e0a800" />
 		<polygon
@@ -28,6 +27,5 @@ export const ChampionStar = ({ isMoving }: MovingProps) => (
 			strokeWidth="2.4"
 			strokeLinejoin="round"
 		/>
-		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
-	</svg>
+	</ChampionFrame>
 );

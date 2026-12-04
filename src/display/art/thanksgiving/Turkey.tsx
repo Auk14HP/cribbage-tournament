@@ -17,7 +17,7 @@ const turkeyColours = {
 // The tail's feathers in turn, back row then front: red, orange, gold and brown.
 const featherColours = ['#c8321e', '#f07a1c', '#f2b632', '#8a5a2b'];
 
-// Where the tail fans from, and how far each row of feathers reaches.
+// Where the tail's feathers fan from.
 const tailRoot = { x: 55, y: 66 };
 
 /*

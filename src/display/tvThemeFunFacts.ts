@@ -192,7 +192,7 @@ export const halloweenFunFacts: readonly string[] = [
 ];
 
 export const thanksgivingFunFacts: readonly string[] = [
-	'Cribbage has been played at Thanksgiving tables for centuries, right after the pie.',
+	'Somewhere tonight, a Thanksgiving table is being cleared for cribbage, right after the pie.',
 	'Fifteen two, fifteen four, and seconds of pie for the board.',
 	'A turkey has a wishbone. A cribbage player has a five in the crib. Both are wishing.',
 	'Tonight, the cribbage boards are thankful for every peg in every hole.',

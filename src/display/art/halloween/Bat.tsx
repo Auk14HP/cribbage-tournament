@@ -1,5 +1,7 @@
+import { moonlight } from './colours';
+
 // The bat's body, near black, rimmed in moonlight so it shows on the violet, and its eyes.
-const batColours = { body: '#140a22', rim: '#c9b3e6', eye: '#ffb43a' };
+const batColours = { body: '#140a22', rim: moonlight, eye: '#ffb43a' };
 
 // A bat with its wings spread, scalloped along their lower edges, in a picture 60 wide and 24 high.
 const batOutline =

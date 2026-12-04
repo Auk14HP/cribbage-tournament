@@ -1,6 +1,5 @@
 import type { MovingProps } from '../artwork';
-import { cornerSparkles } from '../sparklePlaces';
-import { Sparkles } from '../Sparkles';
+import { ChampionFrame } from '../ChampionFrame';
 import { sparkleColour } from './ChampionStein';
 import { PretzelDrawing } from './Pretzel';
 
@@ -9,10 +8,9 @@ import { PretzelDrawing } from './Pretzel';
  * round it.
  */
 export const ChampionPretzel = ({ isMoving }: MovingProps) => (
-	<svg viewBox="0 0 100 110" className="h-full overflow-visible">
+	<ChampionFrame height={110} sparkleColour={sparkleColour} isMoving={isMoving}>
 		<g transform="translate(5 5) scale(0.82)">
 			<PretzelDrawing />
 		</g>
-		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
-	</svg>
+	</ChampionFrame>
 );

@@ -1,6 +1,7 @@
 import { outlineColour } from '../drawing';
 import { Garland, hangingClass, type HangingProps } from '../Garland';
 import { BatDrawing } from './Bat';
+import { moonlight } from './colours';
 
 // How many pennants hang along the top of the TV, whatever its width.
 const pennantCount = 20;
@@ -29,7 +30,7 @@ const Pennant = ({ place }: HangingProps) => (
 export const BatBunting = ({ isMoving }: { isMoving: boolean }) => (
 	<Garland
 		dipCount={pennantCount}
-		wireColours={['#c9b3e6']}
+		wireColours={[moonlight]}
 		wireClass="border-b-[0.25cqh]"
 		Hanging={Pennant}
 		isMoving={isMoving}

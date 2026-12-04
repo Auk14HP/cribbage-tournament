@@ -1,15 +1,13 @@
 import type { CSSProperties } from 'react';
 import { outlineColour } from '../drawing';
 import { PieTopDrawing } from './Pie';
+import { tinColours } from './tinColours';
 
 // How many slices the pie is cut into, one eaten at each such share of the screen's time.
 const sliceCount = 6;
 
 // The pie's place in the ring's hole, how far its crust reaches, and its tin's rim beyond it.
 const pie = { cx: 18, cy: 18, radius: 9.2, tinRadius: 10.1 };
-
-// The tin's metal, and its floor where a slice has been eaten.
-const tinColours = { rim: '#a9b4bf', floor: '#7d8893' };
 
 /*
  * Returns the place at the distance given from the pie's middle, the share of a turn given
@@ -42,13 +40,13 @@ const cuts = Array.from({ length: sliceCount }, (_, cut) => {
  * Each eaten slice is a wedge of bare tin laid over the pie at its time, a hairline of its own
  * colour closing the seam beside the last, timed from the ring's own start by the times the ring
  * sets (--countdown-duration and --countdown-elapsed), so a TV reloaded mid-screen shows as many
- * slices eaten as the ring has filled sixths. Under reduced
- * motion the pie stays whole. Drawn in the countdown ring's own units, centred in the ring's hole,
- * and turned a quarter back, since the ring is turned a quarter so it fills from the top.
+ * slices eaten as the ring has filled sixths. Under reduced motion the pie stays whole. Drawn in
+ * the countdown ring's own units, centred in the ring's hole, and turned a quarter back, since the
+ * ring is turned a quarter so it fills from the top.
  */
 export const RingPie = () => (
 	<g transform={`rotate(90 ${pie.cx} ${pie.cy})`}>
-		<circle cx={pie.cx} cy={pie.cy} r={pie.tinRadius} fill={tinColours.rim} />
+		<circle cx={pie.cx} cy={pie.cy} r={pie.tinRadius} fill={tinColours.lit} />
 		<PieTopDrawing
 			cx={pie.cx}
 			cy={pie.cy}
@@ -67,14 +65,14 @@ export const RingPie = () => (
 			>
 				<path
 					d={describeWedge(slice, pie.tinRadius)}
-					fill={tinColours.rim}
-					stroke={tinColours.rim}
+					fill={tinColours.lit}
+					stroke={tinColours.lit}
 					strokeWidth="0.2"
 				/>
 				<path
 					d={describeWedge(slice, pie.radius - 1)}
-					fill={tinColours.floor}
-					stroke={tinColours.floor}
+					fill={tinColours.shade}
+					stroke={tinColours.shade}
 					strokeWidth="0.2"
 				/>
 			</g>

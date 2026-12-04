@@ -1,13 +1,12 @@
 import { outlineColour } from '../drawing';
+import { tinColours } from './tinColours';
 
-// The pie's crust, lit and in shade, its apple filling, and the tin it is baked in.
+// The pie's crust, lit and in shade, and its apple filling.
 const pieColours = {
 	crust: '#e8b77a',
 	crustShade: '#c98a4a',
 	filling: '#f0b847',
 	fillingShade: '#c98a14',
-	tin: '#a9b4bf',
-	tinShade: '#7d8893',
 };
 
 /*
@@ -18,8 +17,8 @@ const findHalfChord = (radius: number, otherRadius: number, offset: number) =>
 	radius * Math.sqrt(1 - (offset / otherRadius) ** 2);
 
 /*
- * The lattice over a pie's filling, an oval centred on the place given at the radii given: three
- * strips one way and two the other, each running to the filling's edge.
+ * Returns the path of the lattice over a pie's filling, an oval centred on the place given at the
+ * radii given: three strips one way and two the other, each running to the filling's edge.
  */
 const describeLattice = ({
 	cx,
@@ -128,12 +127,12 @@ export const PieDrawing = () => (
 		<ellipse cx="55" cy="104" rx="46" ry="4" fill="#000000" opacity="0.3" />
 		<path
 			d="M7 74 L15 94 A 40 10 0 0 0 95 94 L103 74 Z"
-			fill={pieColours.tin}
+			fill={tinColours.lit}
 			stroke={outlineColour}
 			strokeWidth="2.2"
 			strokeLinejoin="round"
 		/>
-		<path d="M70 74 L103 74 L95 94 A 40 10 0 0 1 72 102 Z" fill={pieColours.tinShade} />
+		<path d="M70 74 L103 74 L95 94 A 40 10 0 0 1 72 102 Z" fill={tinColours.shade} />
 		<PieTopDrawing cx={55} cy={72} rx={48} ry={20} outlineWidth={2} />
 	</>
 );
