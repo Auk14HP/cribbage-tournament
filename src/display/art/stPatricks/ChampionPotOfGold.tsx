@@ -1,6 +1,5 @@
 import type { MovingProps } from '../artwork';
-import { cornerSparkles } from '../sparklePlaces';
-import { Sparkles } from '../Sparkles';
+import { ChampionFrame } from '../ChampionFrame';
 import { PotOfGoldDrawing } from './PotOfGold';
 
 // The pale gold of the sparkles round the champions' motifs.
@@ -11,8 +10,7 @@ export const sparkleColour = '#fff2c2';
  * twinkling round it.
  */
 export const ChampionPotOfGold = ({ isMoving }: MovingProps) => (
-	<svg viewBox="0 0 100 100" className="h-full overflow-visible">
+	<ChampionFrame height={100} sparkleColour={sparkleColour} isMoving={isMoving}>
 		<PotOfGoldDrawing />
-		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
-	</svg>
+	</ChampionFrame>
 );

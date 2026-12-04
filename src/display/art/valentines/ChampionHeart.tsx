@@ -1,6 +1,5 @@
 import type { MovingProps } from '../artwork';
-import { cornerSparkles } from '../sparklePlaces';
-import { Sparkles } from '../Sparkles';
+import { ChampionFrame } from '../ChampionFrame';
 import { heartReds } from './heartReds';
 import { HeartDrawing } from './Heart';
 
@@ -12,10 +11,9 @@ export const sparkleColour = '#ffe0ea';
  * round it.
  */
 export const ChampionHeart = ({ isMoving }: MovingProps) => (
-	<svg viewBox="0 0 100 100" className="h-full overflow-visible">
+	<ChampionFrame height={100} sparkleColour={sparkleColour} isMoving={isMoving}>
 		<g transform="translate(14 18) scale(0.72)">
 			<HeartDrawing lit={heartReds.red.lit} shade={heartReds.red.shade} />
 		</g>
-		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
-	</svg>
+	</ChampionFrame>
 );

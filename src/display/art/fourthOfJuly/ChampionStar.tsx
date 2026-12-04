@@ -1,6 +1,5 @@
 import type { MovingProps } from '../artwork';
-import { cornerSparkles } from '../sparklePlaces';
-import { Sparkles } from '../Sparkles';
+import { ChampionFrame } from '../ChampionFrame';
 import { sparkleColour } from './ChampionFireworks';
 import { flagColours } from './colours';
 import { StarDrawing } from './Star';
@@ -10,7 +9,7 @@ import { StarDrawing } from './Star';
  * stars are, sparkles twinkling round it.
  */
 export const ChampionStar = ({ isMoving }: MovingProps) => (
-	<svg viewBox="0 0 100 100" className="h-full overflow-visible">
+	<ChampionFrame height={100} sparkleColour={sparkleColour} isMoving={isMoving}>
 		<StarDrawing
 			cx={50}
 			cy={54}
@@ -18,6 +17,5 @@ export const ChampionStar = ({ isMoving }: MovingProps) => (
 			lit={flagColours.white.lit}
 			shade={flagColours.white.shade}
 		/>
-		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
-	</svg>
+	</ChampionFrame>
 );

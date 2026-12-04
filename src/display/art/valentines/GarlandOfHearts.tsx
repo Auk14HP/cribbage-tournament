@@ -1,6 +1,6 @@
-import type { MovingProps } from '../artwork';
+import type { MovingProps, PlacedProps } from '../artwork';
 import { describeTwinkle } from '../drawing';
-import { Garland, hangingClass, type HangingProps } from '../Garland';
+import { Garland, hangingClass } from '../Garland';
 import { heartReds } from './heartReds';
 import { HeartDrawing } from './Heart';
 
@@ -8,7 +8,7 @@ import { HeartDrawing } from './Heart';
 const heartCount = 26;
 
 // The heart at the place given along the garland, red and pink in turn, twinkling when it may.
-const HangingHeart = ({ place, isMoving }: HangingProps) => {
+const HangingHeart = ({ place, isMoving }: PlacedProps) => {
 	const { lit, shade } = place % 2 === 0 ? heartReds.red : heartReds.pink;
 	const { className, style } = describeTwinkle({ isMoving, place, glowColour: lit });
 	return (

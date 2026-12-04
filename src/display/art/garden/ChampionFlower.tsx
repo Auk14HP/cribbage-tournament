@@ -1,7 +1,6 @@
 import type { MovingProps } from '../artwork';
 import { outlineColour } from '../drawing';
-import { cornerSparkles } from '../sparklePlaces';
-import { Sparkles } from '../Sparkles';
+import { ChampionFrame } from '../ChampionFrame';
 import { FlowerDrawing } from './Flower';
 import { flowerColours } from './flowerColours';
 import { OutlinedLines } from '../OutlinedLines';
@@ -14,7 +13,7 @@ export const sparkleColour = '#fff6c9';
  * stem, sparkles twinkling round it.
  */
 export const ChampionFlower = ({ isMoving }: MovingProps) => (
-	<svg viewBox="0 0 100 100" className="h-full overflow-visible">
+	<ChampionFrame height={100} sparkleColour={sparkleColour} isMoving={isMoving}>
 		<OutlinedLines
 			lines={[{ d: 'M50 60 Q 46 80 52 98', colour: '#3f8a3a' }]}
 			width={4.4}
@@ -28,6 +27,5 @@ export const ChampionFlower = ({ isMoving }: MovingProps) => (
 			strokeLinejoin="round"
 		/>
 		<FlowerDrawing cx={50} cy={42} petalLength={30} colours={flowerColours[0]} />
-		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
-	</svg>
+	</ChampionFrame>
 );

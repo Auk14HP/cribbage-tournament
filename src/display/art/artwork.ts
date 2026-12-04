@@ -10,6 +10,11 @@ export interface MovingProps {
 	readonly isMoving: boolean;
 }
 
+// A piece of a border that repeats along it, by its place along it, and whether it may move.
+export interface PlacedProps extends MovingProps {
+	readonly place: number;
+}
+
 export interface TvThemeArtwork {
 	/*
 	 * Along the top of the TV, in the 3cqh band the screens leave for it

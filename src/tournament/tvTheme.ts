@@ -1,7 +1,7 @@
 /*
  * The TV Theme: the colours and artwork the TV is drawn in. A Tournament is drawn in its month's,
- * unless the Organizer has picked another for the night. A month whose TV Theme isn't made yet has
- * Classic, the TV's plain black look.
+ * unless the Organizer has picked another for the night: another month's, or Classic, the TV's
+ * plain black look, which belongs to no month.
  */
 import type { Result } from '../result';
 import type { Tournament, TvTheme } from './types';
@@ -17,6 +17,9 @@ export const tvThemeNames: Record<TvTheme, string> = {
 	summer: 'Summer',
 	fourthOfJuly: 'Fourth of July',
 	lateSummer: 'Late Summer',
+	oktoberfest: 'Oktoberfest',
+	halloween: 'Halloween',
+	thanksgiving: 'Thanksgiving',
 	christmas: 'Christmas',
 };
 
@@ -30,6 +33,9 @@ export const tvThemeMonths: Record<Exclude<TvTheme, 'classic'>, number> = {
 	summer: 6,
 	fourthOfJuly: 7,
 	lateSummer: 8,
+	oktoberfest: 9,
+	halloween: 10,
+	thanksgiving: 11,
 	christmas: 12,
 };
 
@@ -43,7 +49,7 @@ export const listTvThemes = (): TvTheme[] => {
 
 const isTvTheme = (name: string): name is TvTheme => Object.hasOwn(tvThemeNames, name);
 
-// Returns the TV Theme of a month, 1 to 12: its own, or Classic while it has none.
+// Returns the TV Theme of a month, 1 to 12: its own, which every month has, else Classic.
 const findMonthsTvTheme = (month: number): TvTheme =>
 	listTvThemes().find((tvTheme) => tvTheme !== 'classic' && tvThemeMonths[tvTheme] === month) ??
 	'classic';

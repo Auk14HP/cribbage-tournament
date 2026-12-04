@@ -1,10 +1,5 @@
 import type { FC } from 'react';
-import type { MovingProps } from './artwork';
-
-// What hangs at the bottom of one dip of a garland: the piece at its place along it.
-export interface HangingProps extends MovingProps {
-	readonly place: number;
-}
+import type { PlacedProps } from './artwork';
 
 /*
  * The class that hangs a piece at the bottom of a dip: centred under it, from just below the
@@ -29,7 +24,7 @@ export const Garland = ({
 	dipCount: number;
 	wireColours: readonly string[];
 	wireClass: string;
-	Hanging: FC<HangingProps>;
+	Hanging: FC<PlacedProps>;
 	isMoving: boolean;
 }) => (
 	<div className="flex h-[3cqh]">

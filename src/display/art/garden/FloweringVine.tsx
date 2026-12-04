@@ -1,6 +1,6 @@
-import type { MovingProps } from '../artwork';
+import type { MovingProps, PlacedProps } from '../artwork';
 import { outlineColour } from '../drawing';
-import { Garland, hangingClass, type HangingProps } from '../Garland';
+import { Garland, hangingClass } from '../Garland';
 import { FlowerDrawing } from './Flower';
 import { flowerColours } from './flowerColours';
 
@@ -28,7 +28,7 @@ const Leaf = ({ side }: { side: 1 | -1 }) => (
  * The flower in a dip of the vine, still: a flower doesn't twinkle. A leaf either side of its
  * stalk; the flowers take the garden's colours in turn.
  */
-const HangingFlower = ({ place }: HangingProps) => (
+const HangingFlower = ({ place }: PlacedProps) => (
 	<svg viewBox="0 0 100 100" className={hangingClass}>
 		<Leaf side={place % 2 === 0 ? 1 : -1} />
 		<FlowerDrawing

@@ -1,6 +1,5 @@
 import type { MovingProps } from '../artwork';
-import { cornerSparkles } from '../sparklePlaces';
-import { Sparkles } from '../Sparkles';
+import { ChampionFrame } from '../ChampionFrame';
 import { sparkleColour } from './ChampionHeart';
 import { FiveOfHeartsDrawing } from './FiveOfHearts';
 
@@ -9,8 +8,7 @@ import { FiveOfHeartsDrawing } from './FiveOfHearts';
  * twinkling round it.
  */
 export const ChampionFiveOfHearts = ({ isMoving }: MovingProps) => (
-	<svg viewBox="0 0 100 124" className="h-full overflow-visible">
+	<ChampionFrame height={124} sparkleColour={sparkleColour} isMoving={isMoving}>
 		<FiveOfHeartsDrawing />
-		<Sparkles places={cornerSparkles} colour={sparkleColour} isMoving={isMoving} />
-	</svg>
+	</ChampionFrame>
 );

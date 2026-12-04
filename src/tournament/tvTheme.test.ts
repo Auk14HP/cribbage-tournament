@@ -25,7 +25,7 @@ describe('the TV Theme', () => {
 		const november = registerOn(novemberNight);
 
 		expect(findTvTheme(december, novemberNight)).toBe('christmas');
-		expect(findTvTheme(november, decemberNight)).toBe('classic');
+		expect(findTvTheme(november, decemberNight)).toBe('thanksgiving');
 	});
 
 	it('is New Year in January, Valentine’s in February, St. Patrick’s in March and Spring in April', () => {
@@ -46,6 +46,15 @@ describe('the TV Theme', () => {
 		expect(tvThemesByMonth).toEqual(['garden', 'summer', 'fourthOfJuly', 'lateSummer']);
 	});
 
+	it('is Oktoberfest in September, Halloween in October and Thanksgiving in November', () => {
+		const tvThemesByMonth = [8, 9, 10].map((month) => {
+			const tournament = registerOn(new Date(2027, month, 12, 19, 30));
+			return findTvTheme(tournament, decemberNight);
+		});
+
+		expect(tvThemesByMonth).toEqual(['oktoberfest', 'halloween', 'thanksgiving']);
+	});
+
 	it('lists Classic first, then each month’s in calendar order, for the palette menu', () => {
 		expect(listTvThemes().map((tvTheme) => tvThemeNames[tvTheme])).toEqual([
 			'Classic',
@@ -57,6 +66,9 @@ describe('the TV Theme', () => {
 			'Summer',
 			'Fourth of July',
 			'Late Summer',
+			'Oktoberfest',
+			'Halloween',
+			'Thanksgiving',
 			'Christmas',
 		]);
 	});
@@ -65,7 +77,7 @@ describe('the TV Theme', () => {
 		const blank = createTournament();
 
 		expect(findTvTheme(blank, decemberNight)).toBe('christmas');
-		expect(findTvTheme(blank, novemberNight)).toBe('classic');
+		expect(findTvTheme(blank, novemberNight)).toBe('thanksgiving');
 	});
 
 	it('is the Organizer’s pick once there is one, and the month’s again after Start a new Tournament', () => {

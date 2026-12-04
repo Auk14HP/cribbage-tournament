@@ -8,6 +8,21 @@ export const outlineColour = '#08180f';
 const twinkleSeconds = 3.2;
 
 /*
+ * Returns the delay that starts a repeating animation part-way through, so pieces side by side
+ * don't move together and none waits, unmoving, before it begins: the piece at the place given is
+ * the step given further on in the cycle given than the piece before it.
+ */
+export const describeAnimationDelay = ({
+	place,
+	stepSeconds,
+	cycleSeconds,
+}: {
+	place: number;
+	stepSeconds: number;
+	cycleSeconds: number;
+}) => `-${((place * stepSeconds) % cycleSeconds).toFixed(2)}s`;
+
+/*
  * Returns the class that makes a light twinkle, when the artwork may move, and its style: where
  * in the twinkle the light given by its place is from the start, so neighbouring lights don't
  * peak together and none waits, unmoving, before it begins, and the colour of its glow at the
@@ -24,7 +39,11 @@ export const describeTwinkle = ({
 }) => ({
 	className: isMoving ? 'motion-safe:animate-twinkle' : '',
 	style: {
-		animationDelay: `-${((place * 0.77) % twinkleSeconds).toFixed(2)}s`,
+		animationDelay: describeAnimationDelay({
+			place,
+			stepSeconds: 0.77,
+			cycleSeconds: twinkleSeconds,
+		}),
 		'--twinkle-glow': glowColour,
 	} as CSSProperties,
 });

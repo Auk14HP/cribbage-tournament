@@ -125,6 +125,9 @@ export type TvTheme =
 	| 'summer'
 	| 'fourthOfJuly'
 	| 'lateSummer'
+	| 'oktoberfest'
+	| 'halloween'
+	| 'thanksgiving'
 	| 'christmas';
 
 /*

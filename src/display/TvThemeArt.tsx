@@ -11,11 +11,14 @@ import type { TvThemeArtwork } from './art/artwork';
 import { christmasArtwork } from './art/christmas';
 import { fourthOfJulyArtwork } from './art/fourthOfJuly';
 import { gardenArtwork } from './art/garden';
+import { halloweenArtwork } from './art/halloween';
 import { lateSummerArtwork } from './art/lateSummer';
 import { newYearArtwork } from './art/newYear';
+import { oktoberfestArtwork } from './art/oktoberfest';
 import { springArtwork } from './art/spring';
 import { stPatricksArtwork } from './art/stPatricks';
 import { summerArtwork } from './art/summer';
+import { thanksgivingArtwork } from './art/thanksgiving';
 import { valentinesArtwork } from './art/valentines';
 import { useTvTheme } from './tvThemeContext';
 
@@ -29,6 +32,9 @@ const artworks: Record<Exclude<TvTheme, 'classic'>, TvThemeArtwork> = {
 	summer: summerArtwork,
 	fourthOfJuly: fourthOfJulyArtwork,
 	lateSummer: lateSummerArtwork,
+	oktoberfest: oktoberfestArtwork,
+	halloween: halloweenArtwork,
+	thanksgiving: thanksgivingArtwork,
 	christmas: christmasArtwork,
 };
 

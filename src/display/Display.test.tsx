@@ -55,7 +55,7 @@ const heartbeatKey = 'display-heartbeat-test';
 
 const tournamentTitle = 'Farmstrong Brewery Cribbage Tournament';
 
-// The evening of the brewery's first Tournament, in November, which has no TV Theme of its own yet.
+// The evening of the brewery's first Tournament, in November, whose TV Theme is Thanksgiving.
 const monday = new Date(2026, 10, 9, 19, 30);
 
 // An evening in December, whose TV Theme is Christmas.
@@ -110,7 +110,7 @@ describe('the TV Theme', () => {
 		const blank = createTournament();
 		saveOutcome(session, registerPlayer(blank, 'Ron', monday));
 
-		expect(readTvTheme()).toBe('classic');
+		expect(readTvTheme()).toBe('thanksgiving');
 	});
 
 	it('changes at once to the TV Theme the Organizer picks in another window', () => {
@@ -160,7 +160,8 @@ describe('the Fun Fact line', () => {
 
 	it('names nobody while nobody is registered, and repeats none until every one that fits has been used', () => {
 		vi.useFakeTimers({ now: monday });
-		showDisplay();
+		const blank = createTournament();
+		showDisplay(pickClassic(blank));
 		const namelessCount = funFacts.filter((fact) => !fact.includes('{A}')).length;
 
 		const shownFacts = collectFunFacts(namelessCount + 1, []);
@@ -193,7 +194,7 @@ describe('the Fun Fact line', () => {
 	 */
 	it('with two Players, shows every Fun Fact with at most one stand-in for each naming two, each naming nobody, never naming anyone twice in a row', () => {
 		vi.useFakeTimers({ now: monday });
-		const registered = registerPlayers('Ron', 'Sue');
+		const registered = pickClassic(registerPlayers('Ron', 'Sue'));
 		showDisplay(registered);
 		const twoNameCount = funFacts.filter((fact) => fact.includes('{B}')).length;
 
@@ -858,6 +859,12 @@ const findLatestHouseRule = () =>
 	findHouseRulesList()
 		.getAllByRole('listitem')
 		.find((item) => item.getAttribute('aria-current') === 'true');
+
+/*
+ * Picks Classic for the Tournament given: it adds no Fun Facts of its own, so in it the general
+ * ones are the whole mix.
+ */
+const pickClassic = (tournament: Tournament) => expectOk(pickTvTheme(tournament, 'classic'));
 
 // The TV Theme the TV is drawn in, set on the TV screen.
 const readTvTheme = () => screen.getByRole('main').dataset.tvTheme;
