@@ -1,5 +1,6 @@
 import { outlineColour } from '../drawing';
 import { BatDrawing } from './Bat';
+import { halloweenColours } from './colours';
 
 // The ghost's sheet, lit and in shade, and its face.
 const ghostColours = { sheet: '#f3eefa', shade: '#cdbfe2', face: '#1b0f26' };
@@ -9,8 +10,8 @@ const sheet = 'M10 102 V50 a30 30 0 0 1 60 0 V102 l-10 -8 l-10 8 l-10 -8 l-10 8 
 
 /*
  * A friendly ghost: a white sheet with a pointed hem, its right side in shade, one arm raised in
- * a wave, two dark eyes and a round "boo", and a bat flying past above. Drawn in a picture 100
- * wide and 110 high.
+ * a wave, two dark eyes and a round "boo", and a violet bat flying past above. Drawn in a picture
+ * 100 wide and 110 high.
  */
 export const GhostDrawing = () => (
 	<>
@@ -37,7 +38,11 @@ export const GhostDrawing = () => (
 		<ellipse cx="30" cy="50" rx="4" ry="6" fill={ghostColours.face} />
 		<ellipse cx="50" cy="50" rx="4" ry="6" fill={ghostColours.face} />
 		<ellipse cx="40" cy="67" rx="5" ry="7" fill={ghostColours.face} />
-		<BatDrawing transform="translate(66 4) scale(0.55)" />
+		<BatDrawing
+			colour={halloweenColours.violet}
+			boneColour={halloweenColours.violetShade}
+			transform="translate(66 4) scale(0.55)"
+		/>
 	</>
 );
 
