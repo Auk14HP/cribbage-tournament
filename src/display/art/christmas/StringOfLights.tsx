@@ -1,6 +1,6 @@
-import type { MovingProps } from '../artwork';
+import type { MovingProps, PlacedProps } from '../artwork';
 import { describeTwinkle, outlineColour } from '../drawing';
-import { Garland, hangingClass, type HangingProps } from '../Garland';
+import { Garland, hangingClass } from '../Garland';
 
 // The colours of the lights in turn, each with the darker shade of its far side.
 const lightColours = [
@@ -17,7 +17,7 @@ const lightCount = 28;
 const glassShape = 'M10 6 C 17 10, 17 22, 10 28 C 3 22, 3 10, 10 6 Z';
 
 // The bulb at the place given along the string, hanging from its socket in a soft glow.
-const Bulb = ({ place, isMoving }: HangingProps) => {
+const Bulb = ({ place, isMoving }: PlacedProps) => {
 	const { glass, shade } = lightColours[place % lightColours.length];
 	const { className, style } = describeTwinkle({ isMoving, place, glowColour: glass });
 	return (

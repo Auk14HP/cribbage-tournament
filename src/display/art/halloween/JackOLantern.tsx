@@ -21,6 +21,19 @@ const carvings = [
 	'28,62 35,68 42,63 50,70 58,63 65,68 72,62 65,77 50,82 35,77',
 ];
 
+// The carved face, filled and edged in the colours given: the hollow behind, or the candlelight.
+const Carvings = ({ fill, stroke }: { fill: string; stroke: string }) =>
+	carvings.map((points) => (
+		<polygon
+			key={points}
+			points={points}
+			fill={fill}
+			stroke={stroke}
+			strokeWidth="2"
+			strokeLinejoin="round"
+		/>
+	));
+
 /*
  * A jack-o'-lantern: a ribbed orange pumpkin, its right lobe in shade and each rib outlined, a
  * green stem, and a carved face lit by the candle inside, over the dark hollow of the pumpkin.
@@ -62,27 +75,9 @@ export const JackOLanternDrawing = ({ isMoving }: MovingProps) => (
 			strokeWidth="2.2"
 		/>
 		<ellipse cx="44" cy="55" rx="11" ry="31" fill={pumpkinColours.lit} opacity="0.7" />
-		{carvings.map((points) => (
-			<polygon
-				key={points}
-				points={points}
-				fill={pumpkinColours.hollow}
-				stroke={pumpkinColours.hollow}
-				strokeWidth="2"
-				strokeLinejoin="round"
-			/>
-		))}
+		<Carvings fill={pumpkinColours.hollow} stroke={pumpkinColours.hollow} />
 		<g className={isMoving ? 'motion-safe:animate-candle-flicker' : ''}>
-			{carvings.map((points) => (
-				<polygon
-					key={points}
-					points={points}
-					fill={pumpkinColours.glow}
-					stroke={pumpkinColours.glowDeep}
-					strokeWidth="2"
-					strokeLinejoin="round"
-				/>
-			))}
+			<Carvings fill={pumpkinColours.glow} stroke={pumpkinColours.glowDeep} />
 		</g>
 	</>
 );

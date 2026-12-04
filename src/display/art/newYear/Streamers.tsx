@@ -1,6 +1,6 @@
-import type { MovingProps } from '../artwork';
+import type { MovingProps, PlacedProps } from '../artwork';
 import { describeTwinkle, outlineColour } from '../drawing';
-import { Garland, hangingClass, type HangingProps } from '../Garland';
+import { Garland, hangingClass } from '../Garland';
 import { partyColoursInTurn } from './partyColours';
 
 // How many dips the streamers make along the top of the TV, whatever its width.
@@ -10,7 +10,7 @@ const dipCount = 24;
  * The confetti falling from the dip at the place given: a round sequin, glossy so it has a glint,
  * twinkling when allowed to move, and two flat paper pieces tumbling either side of it.
  */
-const Confetti = ({ place, isMoving }: HangingProps) => {
+const Confetti = ({ place, isMoving }: PlacedProps) => {
 	const sequin = partyColoursInTurn[(place + 1) % partyColoursInTurn.length];
 	const paperLeft = partyColoursInTurn[(place + 2) % partyColoursInTurn.length];
 	const paperRight = partyColoursInTurn[(place + 3) % partyColoursInTurn.length];

@@ -11,27 +11,28 @@ const batOutline =
 const wingBones = 'M28 9 L12 16 M28 9 L18 6 M32 9 L48 16 M32 9 L42 6';
 
 /*
- * A bat in flight, in the colour given and its darker bones, placed and sized by the transform
- * given: two small ears, its wings spread, outlined dark so it reads on the violet, and pale eyes.
+ * A bat in flight, placed and sized by the transform given: its body in the colour given and its
+ * bones darker, two small ears, its wings spread, outlined dark so it reads on the violet, and
+ * pale eyes.
  */
 export const BatDrawing = ({
-	colour,
+	bodyColour,
 	boneColour,
 	transform,
 }: {
-	colour: string;
+	bodyColour: string;
 	boneColour: string;
 	transform?: string;
 }) => (
 	<g transform={transform}>
 		<path
 			d="M27 6 L28 1 L30 5 L32 1 L33 6 Z"
-			fill={colour}
+			fill={bodyColour}
 			stroke={outlineColour}
 			strokeWidth="1.2"
 			strokeLinejoin="round"
 		/>
-		<path d={batOutline} fill={colour} />
+		<path d={batOutline} fill={bodyColour} />
 		<path d={wingBones} stroke={boneColour} strokeWidth="1.2" strokeLinecap="round" />
 		<path
 			d={batOutline}

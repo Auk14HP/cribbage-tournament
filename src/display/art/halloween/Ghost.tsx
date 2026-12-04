@@ -39,7 +39,7 @@ export const GhostDrawing = () => (
 		<ellipse cx="50" cy="50" rx="4" ry="6" fill={ghostColours.face} />
 		<ellipse cx="40" cy="67" rx="5" ry="7" fill={ghostColours.face} />
 		<BatDrawing
-			colour={halloweenColours.violet}
+			bodyColour={halloweenColours.violet}
 			boneColour={halloweenColours.violetShade}
 			transform="translate(66 4) scale(0.55)"
 		/>

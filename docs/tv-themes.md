@@ -26,7 +26,7 @@ Done when `npm run check` and `npm run e2e` pass, and every TV screen in the new
 - It goes only where `src/display/TvThemeArt.tsx` places it: the border band, beside a title, in the countdown ring's hole, and beside each champion's name. `e2e/tv-theme.spec.ts` fails a piece that covers text or the ring, or leaves the safe area.
 - A **ring motif** is drawn barely bigger than a capital letter, so it needs a pattern or silhouette that names it at that size: Summer's beach ball reads there, where its sun was a plain yellow disc.
 - A ring motif that moves with the ring, as Oktoberfest's stein drains and Thanksgiving's pie is eaten a slice at a time while the ring fills, animates from the same `--countdown-duration` and `--countdown-elapsed` the ring sets, as `--animate-drain` and `--animate-eat-slice` in `src/style.css` do, so a TV reloaded mid-screen shows it as far along as the ring. It stays still under reduced motion (`motion-safe:`), though the ring fills on.
-- What twinkles uses `describeTwinkle` with the piece's own colour as its glow. It moves only on the TV, never under reduced motion, and never in the thumbnail or the Bracket peek.
+- Whatever moves (a twinkle, a flicker, a bat's flap, a leaf's drift) moves only when its piece is allowed to (`isMoving`, true only on the TV itself, never in the thumbnail or the Bracket peek) and only behind `motion-safe:`, so it is still under reduced motion. `e2e/tv-theme.spec.ts` checks both in every TV Theme. A twinkle uses `describeTwinkle` with the piece's own colour as its glow; any other motion has its own keyframes in `src/style.css`, and staggers its pieces with `describeAnimationDelay`.
 
 ## Looking at it
 

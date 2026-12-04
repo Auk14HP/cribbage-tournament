@@ -1,6 +1,6 @@
-import type { MovingProps } from '../artwork';
+import type { MovingProps, PlacedProps } from '../artwork';
 import { outlineColour } from '../drawing';
-import { Garland, hangingClass, type HangingProps } from '../Garland';
+import { Garland, hangingClass } from '../Garland';
 
 // The pennants' colours in turn, each with the darker shade of its right half.
 const pennantColours = [
@@ -16,7 +16,7 @@ const pennantCount = 26;
  * The pennant at the place given along the bunting: a triangle pointing down, its right half in
  * shade, with a small sun's rays fanning down from its top. Flat cloth, so no glint, and still.
  */
-const Pennant = ({ place }: HangingProps) => {
+const Pennant = ({ place }: PlacedProps) => {
 	const { lit, shade } = pennantColours[place % pennantColours.length];
 	return (
 		<svg viewBox="0 0 40 50" className={hangingClass}>

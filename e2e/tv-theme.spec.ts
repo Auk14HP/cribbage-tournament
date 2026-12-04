@@ -22,8 +22,8 @@ import {
 
 /*
  * The TV Theme in a real browser: picking one in the Organizer's palette menu changes the TV in its
- * own window at once; every TV screen's text reads well in every TV Theme; and the artwork moves
- * only on the TV, and not there when the TV asks for reduced motion.
+ * own window at once; every TV screen's text reads well in every TV Theme; and every TV Theme's
+ * artwork moves only on the TV, and not there when the TV asks for reduced motion.
  */
 
 // The field the walk through every TV screen plays: enough for a Losers Bracket, quick to play out.
@@ -110,35 +110,45 @@ for (const tvThemeName of tvThemeMenuNames) {
 	});
 }
 
-test('moves the artwork gently on the TV, and stills it when the TV asks for reduced motion', async ({
-	page: organizer,
-}) => {
+// Every TV Theme with artwork, by the name the menu shows.
+const artworkTvThemeMenuNames = tvThemeMenuNames.filter((tvThemeName) => tvThemeName !== 'Classic');
+
+test('moves the artwork gently on the TV', async ({ page: organizer }) => {
 	await organizer.goto(`/?players=${playerCount}&boards=${firstMatchCount}`);
 	await chooseTvTheme(organizer, 'Christmas');
 	const tv = await openTv(organizer, tvSizes[0]);
 	await expect(findArtwork(tv).first()).toBeVisible();
+
 	expect(await countMovingArtwork(tv), 'artwork moving on the TV').toBeGreaterThan(0);
-
-	await tv.emulateMedia({ reducedMotion: 'reduce' });
-
-	expect(await countMovingArtwork(tv), 'artwork moving under reduced motion').toBe(0);
 });
 
-test('shows the artwork still in the TV Display’s thumbnail and the Bracket peek', async ({
-	page: organizer,
-}) => {
-	await startTournament(organizer, { players: playerCount });
-	await chooseTvTheme(organizer, 'Christmas');
-	const thumbnail = organizer.getByTestId('tv thumbnail');
-	await expect(findArtwork(thumbnail).first()).toBeVisible();
-	expect(await countMovingArtwork(thumbnail), 'artwork moving in the thumbnail').toBe(0);
+/*
+ * Every TV Theme's artwork, whatever moves in it (a twinkle, a flicker, a bat's flap or a leaf's
+ * drift), stills on a TV asking for reduced motion, and in the TV Display's thumbnail and the
+ * Bracket peek. Each is looked at on the Winners Bracket, once the Tournament has started, where
+ * its border, title motifs and ring are all drawn.
+ */
+for (const tvThemeName of artworkTvThemeMenuNames) {
+	test(`stills ${tvThemeName}’s artwork under reduced motion, in the thumbnail and in the Bracket peek`, async ({
+		page: organizer,
+	}) => {
+		await startTournament(organizer, { players: playerCount });
+		await chooseTvTheme(organizer, tvThemeName);
+		const tv = await openTv(organizer, tvSizes[0]);
+		await tv.emulateMedia({ reducedMotion: 'reduce' });
+		await expect(findArtwork(tv).first()).toBeVisible();
+		expect(await countMovingArtwork(tv), 'artwork moving under reduced motion').toBe(0);
 
-	await organizer.getByRole('button', { name: 'Look at the brackets here' }).click();
-	const peek = organizer.getByRole('dialog', { name: 'The brackets' });
-	await expect(findArtwork(peek).first()).toBeVisible();
+		const thumbnail = organizer.getByTestId('tv thumbnail');
+		await expect(findArtwork(thumbnail).first()).toBeVisible();
+		expect(await countMovingArtwork(thumbnail), 'artwork moving in the thumbnail').toBe(0);
 
-	expect(await countMovingArtwork(peek), 'artwork moving in the Bracket peek').toBe(0);
-});
+		await organizer.getByRole('button', { name: 'Look at the brackets here' }).click();
+		const peek = organizer.getByRole('dialog', { name: 'The brackets' });
+		await expect(findArtwork(peek).first()).toBeVisible();
+		expect(await countMovingArtwork(peek), 'artwork moving in the Bracket peek').toBe(0);
+	});
+}
 
 /*
  * Opens the TV in the TV Theme given, on a screen of the seconds given that started the given
