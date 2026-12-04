@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { listTvThemes, tvThemeNames } from '../src/tournament';
+import { openThemeMenu } from './themeMenu';
 
 /*
  * The TV Themes the browser tests draw the TV in, by the names the menu shows:
@@ -17,11 +18,19 @@ const [firstBorderedTvTheme] = listTvThemes().filter((tvTheme) => tvTheme !== 'c
  */
 export const layoutTvThemeMenuNames = [tvThemeNames.classic, tvThemeNames[firstBorderedTvTheme]];
 
-// Picks a TV Theme from the TV section of the palette menu in the Organizer screen's header.
+// Returns the text given with every character a regular expression gives a meaning to escaped.
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/*
+ * Picks a TV Theme from the TV section of the palette menu in the Organizer screen's header. Its
+ * item is named for it and then its month, so the name is matched from the start: Summer is
+ * "Summer Jun", never "Late Summer Aug".
+ */
 export const chooseTvTheme = async (organizer: Page, tvThemeName: string) => {
-	await organizer.getByRole('button', { name: 'Theme' }).click();
-	const tvSection = organizer.getByRole('group', { name: 'TV' });
-	await tvSection.getByRole('menuitemradio', { name: tvThemeName }).click();
+	const themeMenu = await openThemeMenu(organizer);
+	const tvSection = themeMenu.getByRole('group', { name: 'TV' });
+	const itemName = new RegExp(`^${escapeRegExp(tvThemeName)}( [A-Z][a-z]{2})?$`);
+	await tvSection.getByRole('menuitemradio', { name: itemName }).click();
 };
 
 // The TV Theme's artwork inside the frame given: the TV's window, the thumbnail or the peek.

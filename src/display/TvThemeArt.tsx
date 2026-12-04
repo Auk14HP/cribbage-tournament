@@ -9,9 +9,13 @@
 import type { BracketName, TvTheme } from '../tournament';
 import type { TvThemeArtwork } from './art/artwork';
 import { christmasArtwork } from './art/christmas';
+import { fourthOfJulyArtwork } from './art/fourthOfJuly';
+import { gardenArtwork } from './art/garden';
+import { lateSummerArtwork } from './art/lateSummer';
 import { newYearArtwork } from './art/newYear';
 import { springArtwork } from './art/spring';
 import { stPatricksArtwork } from './art/stPatricks';
+import { summerArtwork } from './art/summer';
 import { valentinesArtwork } from './art/valentines';
 import { useTvTheme } from './tvThemeContext';
 
@@ -21,6 +25,10 @@ const artworks: Record<Exclude<TvTheme, 'classic'>, TvThemeArtwork> = {
 	valentines: valentinesArtwork,
 	stPatricks: stPatricksArtwork,
 	spring: springArtwork,
+	garden: gardenArtwork,
+	summer: summerArtwork,
+	fourthOfJuly: fourthOfJulyArtwork,
+	lateSummer: lateSummerArtwork,
 	christmas: christmasArtwork,
 };
 

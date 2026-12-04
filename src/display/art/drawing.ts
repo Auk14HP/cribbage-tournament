@@ -1,4 +1,4 @@
-// What every TV Theme's artwork shares: its outline and how its lights and sparkles twinkle.
+// What every TV Theme's artwork shares: its outline, shade, and how lights and sparkles twinkle.
 import type { CSSProperties } from 'react';
 
 // The colour of the dark line round every shape, so the artwork reads as drawn rather than cut out.
@@ -28,3 +28,19 @@ export const describeTwinkle = ({
 		'--twinkle-glow': glowColour,
 	} as CSSProperties,
 });
+
+/*
+ * Returns the path of the right side of a disc in shade, centred on the place given at the radius
+ * given: a crescent from the disc's top round its right edge to its bottom, and back by a
+ * narrower curve.
+ */
+export const describeRightShade = ({
+	cx,
+	cy,
+	radius,
+}: {
+	cx: number;
+	cy: number;
+	radius: number;
+}) =>
+	`M${cx} ${cy - radius} A ${radius} ${radius} 0 0 1 ${cx} ${cy + radius} A ${radius * 0.6} ${radius} 0 0 0 ${cx} ${cy - radius} Z`;

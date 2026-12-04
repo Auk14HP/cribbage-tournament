@@ -1,5 +1,6 @@
 import { outlineColour } from '../drawing';
 import { heartShade, heartShape } from '../heartShape';
+import { OutlinedLines } from '../OutlinedLines';
 
 // The greens of a shamrock's leaves, lit and in shade, and of its stem.
 const shamrockGreens = { lit: '#3fbf64', shade: '#2a9a4c', stem: '#2a8a45' };
@@ -52,19 +53,15 @@ export const ShamrockDrawing = ({
 	const stemReach = 95 * scale;
 	return (
 		<g>
-			<path
-				d={`M${cx} ${cy} Q ${cx + stemReach * 0.15} ${cy + stemReach * 0.6} ${cx + stemReach * 0.45} ${cy + stemReach}`}
-				fill="none"
-				stroke={outlineColour}
-				strokeWidth={14 * scale + 2.4}
-				strokeLinecap="round"
-			/>
-			<path
-				d={`M${cx} ${cy} Q ${cx + stemReach * 0.15} ${cy + stemReach * 0.6} ${cx + stemReach * 0.45} ${cy + stemReach}`}
-				fill="none"
-				stroke={shamrockGreens.stem}
-				strokeWidth={14 * scale}
-				strokeLinecap="round"
+			<OutlinedLines
+				lines={[
+					{
+						d: `M${cx} ${cy} Q ${cx + stemReach * 0.15} ${cy + stemReach * 0.6} ${cx + stemReach * 0.45} ${cy + stemReach}`,
+						colour: shamrockGreens.stem,
+					},
+				]}
+				width={14 * scale}
+				outlineWidth={14 * scale + 2.4}
 			/>
 			{angles.map((angle) => (
 				<Leaf key={angle} cx={cx} cy={cy} angle={angle} scale={scale} />

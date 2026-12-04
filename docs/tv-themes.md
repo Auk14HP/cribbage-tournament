@@ -6,23 +6,25 @@ How to add a **TV Theme**, and the rules its colours and artwork follow. Christm
 
 1. **Core**: add it to `TvTheme` (`src/tournament/types.ts`), `tvThemeNames` and `tvThemeMonths` (`src/tournament/tvTheme.ts`). The type checker then asks for its artwork (`artworks` in `src/display/TvThemeArt.tsx`) and its Fun Facts (`tvThemeFunFacts` in `src/display/tvThemeFunFacts.ts`).
 2. **Colours**: a `[data-tv-theme='<name>']` block in `src/style.css` giving every TV colour. `scripts/tvThemeColours.test.ts` fails until it does. The border band and the spacing that gives way to it are shared by every TV Theme with a border, so the block sets colours only.
-3. **Artwork**: a folder `src/display/art/<name>/` with an `index.ts` exporting its `TvThemeArtwork` (`src/display/art/artwork.ts`): a border, the motifs beside a title, a ring motif, and a champion motif for each bracket. What every TV Theme shares sits in `src/display/art/` itself: `drawing.ts` (the outline colour and `describeTwinkle`), `Garland.tsx` (a border of pieces hanging from a dipping wire, as every TV Theme's border is so far), and `Sparkles.tsx` with `sparklePlaces.ts` (the sparkles round a champion's motif).
+3. **Artwork**: a folder `src/display/art/<name>/` with an `index.ts` exporting its `TvThemeArtwork` (`src/display/art/artwork.ts`): a border, the motifs beside a title, a ring motif, and a champion motif for each bracket. What every TV Theme shares sits in `src/display/art/` itself: `drawing.ts` (the outline colour, `describeRightShade` for a disc's shaded side, and `describeTwinkle`), `OutlinedLines.tsx` (a stem, leg, spout or ray drawn over its wider outline), `Garland.tsx` (a border of pieces hanging from a dipping wire, as every TV Theme's border is so far), and `Sparkles.tsx` with `sparklePlaces.ts` (the sparkles round a champion's motif).
 4. **Fun Facts**: its own list in `src/display/tvThemeFunFacts.ts`, kept to the ground rules at the top of `src/display/funFacts.ts`. `funFacts.test.ts` checks them.
 
 Done when `npm run check` and `npm run e2e` pass, and every TV screen in the new TV Theme has been looked at full size (below). The browser tests take the TV Themes from the core, so a new one is walked, every screen, with nothing to add to them.
 
 ## Colours
 
+- **Ground** (`--tv-ground`) is the month's own colour, as saturated as the text's contrast allows: Garden's fuchsia plum, Late Summer's burnt sienna. A ground dark enough to read as near black, or a muddy brown or olive, looks like a dull Classic rather than the month.
 - **Text**: names, headings and bracket text read at 7:1 on what is behind them; secondary text and a Match's loser at 4.5:1. `e2e/tv-theme.spec.ts` measures every TV screen.
 - **Plain bracket lines** (`--tv-line`) read at 3:1 or more on the ground, faint enough to sit behind the path. Nothing measures this: check it when choosing.
 - **The winners' path** (`--tv-path`) is a colour that means winning, never one that reads as losing or danger (red), and stands apart from the plain lines in lightness, not hue alone: a green path beside green-grey lines reads as one colour from across the room.
 - **Highlight** (`--tv-highlight`) is for what the room looks for: the count of Players, a Board, a champion. The path may share it.
-- **Swatch** (`--tv-swatch-first`, `--tv-swatch-second`) is the two colours the TV Theme is known by, split corner to corner in the palette menu's swatch, such as Christmas's red and green. Take both from its artwork, and keep the pair apart from every other TV Theme's at a glance. Its ground can't stand in for one: every ground is dark enough to read as black at swatch size. Classic, which has no artwork, keeps black and yellow.
+- **Swatch** (`--tv-swatch-first`, `--tv-swatch-second`) is the two colours the TV Theme is known by, split corner to corner in the palette menu's swatch, such as Christmas's red and green. Take both from its artwork, and keep the pair apart from every other TV Theme's at a glance. Its ground can't stand in for one: at swatch size the grounds are too dark and too much alike to tell one TV Theme from another. Classic, which has no artwork, keeps black and yellow.
 
 ## Artwork
 
 - Our own SVG, in the style every TV Theme shares: flat colours, a darker side for shade, a dark outline (`outlineColour` in `src/display/art/drawing.ts`), and a white glint only on what is round and glossy, such as a bulb or a bauble. A glint on a flat or faceted shape reads as a smudge.
 - It goes only where `src/display/TvThemeArt.tsx` places it: the border band, beside a title, in the countdown ring's hole, and beside each champion's name. `e2e/tv-theme.spec.ts` fails a piece that covers text or the ring, or leaves the safe area.
+- A **ring motif** is drawn barely bigger than a capital letter, so it needs a pattern or silhouette that names it at that size: Summer's beach ball reads there, where its sun was a plain yellow disc.
 - What twinkles uses `describeTwinkle` with the piece's own colour as its glow. It moves only on the TV, never under reduced motion, and never in the thumbnail or the Bracket peek.
 
 ## Looking at it
@@ -38,6 +40,14 @@ PLAYERS=32 BOARDS=16 DRAW=1 START=1 LOSERS=1 TV_THEME=<Name> npm run screens
 ```
 
 Open each, then a full-size crop of each piece of artwork: at half size a glint or a path colour can't be judged. Check that the winners' path stands apart from the plain lines at a glance, and that every glint sits on something round and glossy.
+
+And a bracket part-played, its won Matches highlighted beside those still to play, which a bracket at Start or one played to its champion can't show:
+
+```bash
+PLAYERS=32 BOARDS=16 DRAW=1 START=1 RESULTS=12 TV_THEME=<Name> npm run screens
+```
+
+The PR shows, for each new TV Theme, `tv-registration`, `tv-house-rules`, `tv-draw`, `tv-started`, `tv-results` from the part-played run, `tv-losers-bracket` and `tv-champion`, so a reviewer sees what a won Match looks like in it. Both brackets draw a won Match alike, so the Winners Bracket part-played stands for both.
 
 ## Classic
 

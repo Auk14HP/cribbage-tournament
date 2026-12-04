@@ -94,6 +94,70 @@ export const springFunFacts: readonly string[] = [
 	'{A} and {B} both say the robins outside are rooting for them.',
 ];
 
+export const gardenFunFacts: readonly string[] = [
+	'A cribbage board is just a very small garden, planted in neat rows of holes.',
+	'Bees dance to tell each other where the flowers are. Cribbage players just say fifteen two.',
+	'Plant a five in the crib in May and, with a good cut, it comes up fifteen.',
+	'Every gardener knows the secret to a good hand: keep the fives and weed out the kings.',
+	'The bees outside are very busy tonight, but none of them has asked to play.',
+	'A watering can has never improved a cribbage hand, but the pegs do look fresher.',
+	'Runs grow best in rows, which makes the cribbage board a well-kept garden bed.',
+	'In May, a flush of clubs could pass for a bed of clover.',
+	'The pegs are the only things in the garden that move faster than the snails.',
+	'Garden tip: a double run needs plenty of sun and a very lucky cut.',
+	'{A} has a green thumb for fifteens tonight. Everything planted in the crib is coming up.',
+	'{A} planted a run of three in the crib this spring. It came up a double run.',
+	'{A} and {B} both say the bees outside are buzzing for them.',
+];
+
+export const summerFunFacts: readonly string[] = [
+	'Summer is the season of long days, warm nights and very long cribbage games.',
+	'A beach ball and a cribbage peg have one thing in common: both bounce back.',
+	'Somewhere, a cribbage board is on vacation, and it is still counting fifteens.',
+	'The sun has been up since early this morning, and it is still rooting for the fives.',
+	'In June the cribbage board goes outside, and the pegs get a little sun.',
+	'A sandcastle and a 29 hand are both rare, beautiful and gone before you know it.',
+	'Sunscreen tip: the crib never needs any. It stays face down until the hand is counted.',
+	'The longest day of the year is in June, which is still not long enough to count every crib.',
+	'Ice cream and cribbage both go best with a friend across the table.',
+	'Summer reading list: the rules of cribbage, then the rules of cribbage again.',
+	'{A} brought the sunshine tonight. The fives are basking in it.',
+	'{A} is having a summer of fifteens. The fives have all signed up.',
+	'{A} and {B} are each sure the summer breeze is blowing their way.',
+];
+
+export const fourthOfJulyFunFacts: readonly string[] = [
+	'Fifteen two, fifteen four, and a fireworks show for the board.',
+	'Cribbage has been played in America since colonial days, so the board has seen every Fourth of July.',
+	'A double double run is the closest thing in cribbage to a fireworks finale.',
+	'Tonight the red cards and the black cards are getting along, just for the holiday.',
+	'Stars and stripes are fine, but cribbage players prefer pegs and holes.',
+	'Every five in the deck is hoping for a parade into somebody’s crib.',
+	'The fireworks outside go bang. The pegs on the board go click. Both are celebrating.',
+	'A cribbage board has 121 holes, and on the Fourth every one of them is waving a flag.',
+	'Independence Day tip: a good hand declares itself the moment it is counted.',
+	'The jack of the turn-up suit is called nobs, and on the Fourth it marches at the front.',
+	'{A} is lighting up the board tonight, no sparklers needed.',
+	'{A} has declared independence from the skunk line, effective tonight.',
+	'{A} and {B} have agreed to let the cut decide, in the spirit of fair play.',
+];
+
+export const lateSummerFunFacts: readonly string[] = [
+	'Sunflowers turn to follow the sun. Cribbage players turn to follow the cut.',
+	'August is harvest time, and the crib is ready to bring in its fives.',
+	'A sunflower can hold over a thousand seeds, and still not one fifteen.',
+	'The wheat outside is golden, and so is any hand with three fives in it.',
+	'Late summer evenings are long and slow, like counting a double double run out loud.',
+	'A field of sunflowers all faces the same way, like a room watching the Draw.',
+	'Harvest tip: keep the fives, toss the kings, and let the crib ripen.',
+	'The last warm nights of summer are best spent at a cribbage board.',
+	'A sheaf of wheat is just a very tall run, if you count it right.',
+	'The sunflowers outside are standing tall tonight, and so are the pegs.',
+	'{A} is bringing in a fine harvest of fifteens tonight.',
+	'{A} has a sunny outlook on the next cut, and the sunflowers agree.',
+	'{A} and {B} are each sure the sunflowers outside are facing their way.',
+];
+
 // Each TV Theme's own Fun Facts: Classic adds none.
 export const tvThemeFunFacts: Record<TvTheme, readonly string[]> = {
 	classic: [],
@@ -101,5 +165,9 @@ export const tvThemeFunFacts: Record<TvTheme, readonly string[]> = {
 	valentines: valentinesFunFacts,
 	stPatricks: stPatricksFunFacts,
 	spring: springFunFacts,
+	garden: gardenFunFacts,
+	summer: summerFunFacts,
+	fourthOfJuly: fourthOfJulyFunFacts,
+	lateSummer: lateSummerFunFacts,
 	christmas: christmasFunFacts,
 };

@@ -13,6 +13,10 @@ export const tvThemeNames: Record<TvTheme, string> = {
 	valentines: 'Valentine’s',
 	stPatricks: 'St. Patrick’s',
 	spring: 'Spring',
+	garden: 'Garden',
+	summer: 'Summer',
+	fourthOfJuly: 'Fourth of July',
+	lateSummer: 'Late Summer',
 	christmas: 'Christmas',
 };
 
@@ -22,6 +26,10 @@ export const tvThemeMonths: Record<Exclude<TvTheme, 'classic'>, number> = {
 	valentines: 2,
 	stPatricks: 3,
 	spring: 4,
+	garden: 5,
+	summer: 6,
+	fourthOfJuly: 7,
+	lateSummer: 8,
 	christmas: 12,
 };
 

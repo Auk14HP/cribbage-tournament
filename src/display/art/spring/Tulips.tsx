@@ -1,4 +1,5 @@
 import { outlineColour } from '../drawing';
+import { OutlinedLines } from '../OutlinedLines';
 
 // Each tulip: where its flower sits, how it leans, and its colours, lit and in shade.
 const tulips = [
@@ -18,28 +19,15 @@ const cupShade = 'M0 18 C 8 18, 14 10, 12 -4 L 6 2 L 0 -10 L 2 4 C 4 10, 3 15, 0
 export const TulipsDrawing = () => (
 	<>
 		<ellipse cx="50" cy="106" rx="30" ry="3.5" fill="#000000" opacity="0.3" />
-		{tulips.map(({ x, y, lean }) => (
-			<path
-				key={x}
-				d={`M50 104 Q ${50 + (x - 50) * 0.3} 70 ${x} ${y + 16}`}
-				fill="none"
-				stroke={outlineColour}
-				strokeWidth="5.4"
-				strokeLinecap="round"
-				transform={`rotate(${lean * 0.2} 50 104)`}
-			/>
-		))}
-		{tulips.map(({ x, y, lean }) => (
-			<path
-				key={x}
-				d={`M50 104 Q ${50 + (x - 50) * 0.3} 70 ${x} ${y + 16}`}
-				fill="none"
-				stroke="#3f9a4f"
-				strokeWidth="3"
-				strokeLinecap="round"
-				transform={`rotate(${lean * 0.2} 50 104)`}
-			/>
-		))}
+		<OutlinedLines
+			lines={tulips.map(({ x, y, lean }) => ({
+				d: `M50 104 Q ${50 + (x - 50) * 0.3} 70 ${x} ${y + 16}`,
+				colour: '#3f9a4f',
+				transform: `rotate(${lean * 0.2} 50 104)`,
+			}))}
+			width={3}
+			outlineWidth={5.4}
+		/>
 		<path
 			d="M50 104 C 30 96, 22 80, 24 66 C 34 76, 44 88, 50 104 Z M50 104 C 70 96, 78 80, 76 66 C 66 76, 56 88, 50 104 Z"
 			fill="#52b864"

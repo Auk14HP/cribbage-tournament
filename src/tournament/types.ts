@@ -115,7 +115,17 @@ export type TvChoice = 'auto' | StartedTvScreen;
  * A TV Theme: Classic, the TV's plain black look, or one of the months'.
  * Adding one: docs/tv-themes.md.
  */
-export type TvTheme = 'classic' | 'newYear' | 'valentines' | 'stPatricks' | 'spring' | 'christmas';
+export type TvTheme =
+	| 'classic'
+	| 'newYear'
+	| 'valentines'
+	| 'stPatricks'
+	| 'spring'
+	| 'garden'
+	| 'summer'
+	| 'fourthOfJuly'
+	| 'lateSummer'
+	| 'christmas';
 
 /*
  * When Auto's current cycle started, in milliseconds since 1970 as Date.now() gives, and the screen

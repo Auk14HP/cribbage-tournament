@@ -13,17 +13,22 @@ import { listTvThemes, tvThemeMonths, tvThemeNames, type TvTheme } from '../tour
 import { quietButtons } from './classes';
 import { CheckIcon, PaletteIcon } from './ThemeMenuIcons';
 import { themeChoices, type Theme, type ThemeChoice } from './themes';
+import { useRoomInWindow } from './useRoomInWindow';
 
 /*
- * The menu floats below the button, over the screen, so opening it moves nothing. The
- * focused theme is highlighted and outlined, the outline drawn inside its own box so the
- * theme below it can't cover its edge.
+ * The menu floats below the button, over the screen, so opening it moves nothing. It scrolls
+ * inside itself when its choices need more room than the window has below its top
+ * (useRoomInWindow), as the TV's twelve months and Classic do in a short window, or one narrow
+ * enough that the header's buttons wrap and the menu starts lower; the arrow keys scroll the
+ * focused choice into view. Each choice's name stays on one line. The focused theme is
+ * highlighted and outlined, the outline drawn inside its own box so the theme below it can't cover
+ * its edge.
  */
 const menuClasses = {
-	menu: 'absolute top-full right-0 z-10 mt-2 flex min-w-48 flex-col rounded-lg border border-divider bg-panel p-1 shadow-xl',
-	item: 'flex items-center gap-2 rounded px-3 py-2 text-left focus:bg-raised focus:outline-2 focus:-outline-offset-2 focus:outline-accent',
+	menu: 'absolute top-full right-0 z-10 mt-2 flex min-w-48 flex-col overflow-y-auto rounded-lg border border-divider bg-panel p-1 shadow-xl',
+	item: 'flex items-center gap-2 rounded px-3 py-2 text-left whitespace-nowrap focus:bg-raised focus:outline-2 focus:-outline-offset-2 focus:outline-accent',
 	heading: 'px-3 pt-2 pb-1 text-xs font-bold tracking-wider text-muted uppercase',
-	separator: 'mx-1 my-1 h-px bg-divider',
+	separator: 'mx-1 my-1 h-px shrink-0 bg-divider',
 	month: 'ml-auto pl-4 text-sm text-muted',
 };
 
@@ -105,7 +110,8 @@ const MenuItem = ({
 		tabIndex={-1}
 		className={menuClasses.item}
 		onClick={onPick}
-		onPointerMove={(event) => event.currentTarget.focus()}
+		// Without scrolling: a choice half hidden at the menu's edge stays put under the pointer.
+		onPointerMove={(event) => event.currentTarget.focus({ preventScroll: true })}
 		onKeyDown={onKeyDown}
 	>
 		<CheckIcon isShown={choice.isChosen} />
@@ -142,6 +148,8 @@ export const ThemeMenu = ({
 	const menuId = useId();
 	const menuButton = useRef<HTMLButtonElement>(null);
 	const menuItems = useRef<(HTMLButtonElement | null)[]>([]);
+	const menu = useRef<HTMLDivElement>(null);
+	const roomInWindow = useRoomInWindow(isOpen, menu);
 
 	const closeAndFocusButton = () => {
 		setIsOpen(false);
@@ -237,7 +245,14 @@ export const ThemeMenu = ({
 				<PaletteIcon />
 			</button>
 			{isOpen && (
-				<div id={menuId} role="menu" aria-label="Theme" className={menuClasses.menu}>
+				<div
+					ref={menu}
+					id={menuId}
+					role="menu"
+					aria-label="Theme"
+					className={menuClasses.menu}
+					style={{ maxHeight: roomInWindow }}
+				>
 					{sections.map((section, sectionIndex) => (
 						/*
 						 * Each section a group of its own, named by its heading. The heading is

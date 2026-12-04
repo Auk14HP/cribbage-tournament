@@ -382,6 +382,10 @@ describe('the theme menu', () => {
 			{ name: 'Valentine’s Feb', isChosen: false },
 			{ name: 'St. Patrick’s Mar', isChosen: false },
 			{ name: 'Spring Apr', isChosen: false },
+			{ name: 'Garden May', isChosen: false },
+			{ name: 'Summer Jun', isChosen: false },
+			{ name: 'Fourth of July Jul', isChosen: false },
+			{ name: 'Late Summer Aug', isChosen: false },
 			{ name: 'Christmas Dec', isChosen: true },
 		]);
 		expect(listThemeChoices('This screen')).toEqual([
@@ -408,6 +412,10 @@ describe('the theme menu', () => {
 			{ name: 'Valentine’s Feb', isChosen: false },
 			{ name: 'St. Patrick’s Mar', isChosen: false },
 			{ name: 'Spring Apr', isChosen: false },
+			{ name: 'Garden May', isChosen: false },
+			{ name: 'Summer Jun', isChosen: false },
+			{ name: 'Fourth of July Jul', isChosen: false },
+			{ name: 'Late Summer Aug', isChosen: false },
 			{ name: 'Christmas Dec', isChosen: false },
 		]);
 		expect(listThemeChoices('This screen')[0]).toEqual({
@@ -446,10 +454,10 @@ describe('the theme menu', () => {
 		await user.keyboard('{ArrowDown}');
 		expect(screen.getByRole('menuitemradio', { name: 'Same as laptop' })).toHaveFocus();
 		await user.keyboard('{ArrowUp}{ArrowUp}');
-		expect(screen.getByRole('menuitemradio', { name: 'Spring Apr' })).toHaveFocus();
+		expect(screen.getByRole('menuitemradio', { name: 'Late Summer Aug' })).toHaveFocus();
 		await user.keyboard('{Enter}');
 
-		expect(session.store.load()?.tvTheme).toBe('spring');
+		expect(session.store.load()?.tvTheme).toBe('lateSummer');
 		expect(themeButton).toHaveFocus();
 		expect(readScreenTheme()).toBe('light');
 	});
