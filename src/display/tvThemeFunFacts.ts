@@ -158,6 +158,56 @@ export const lateSummerFunFacts: readonly string[] = [
 	'{A} and {B} are each sure the sunflowers outside are facing their way.',
 ];
 
+export const oktoberfestFunFacts: readonly string[] = [
+	'A pretzel has three holes and a cribbage board has 121. The board wins on holes, the pretzel on taste.',
+	'Oktoberfest started in Munich in 1810, and the cribbage board has been looking for an invitation ever since.',
+	'The oompah band plays in threes. Cribbage players count in fifteens. Both keep a good rhythm.',
+	'A pretzel is just a run that tied itself in a knot.',
+	'Blue and white diamonds are Bavaria’s colours. The diamonds in tonight’s decks are red, but they’re trying.',
+	'Fifteen two, fifteen four, and a polka round the board.',
+	'A cribbage board and a long wooden table both work best with friends down either side.',
+	'The cards in tonight’s decks were shuffled to a brass band, and it shows.',
+	'At Oktoberfest a pretzel is as big as a plate. A 29 hand is just as rare to finish.',
+	'Prost to every five in the deck. May each one find a crib.',
+	'{A} has been practicing the polka between hands. The pegs are keeping time.',
+	'{A} saved a pretzel for the crib. The crib has never been so well looked after.',
+	'{A} and {B} have agreed the oompah band is playing for them both.',
+];
+
+export const halloweenFunFacts: readonly string[] = [
+	'No hand in cribbage can score 19. On Halloween that empty number is said to be haunted.',
+	'The jack of the turn-up suit is called nobs, and on Halloween it dresses up as a king.',
+	'Ghosts make terrible cribbage players. You can see right through their hands.',
+	'A jack-o’-lantern has a face that only a cribbage player could love: a fifteen-tooth grin.',
+	'The crib is face down until the hand is counted. Some call that a mystery, others call it a trick.',
+	'The bats outside are out for the night, and so are the fives.',
+	'Trick or treat: a muggins is a trick, a 29 hand is a treat.',
+	'Every cribbage board has a skunk line. On Halloween it has a black cat line too.',
+	'Fifteen two, fifteen four, and a pumpkin by the door.',
+	'The deck was carved from the same stuff as a pumpkin: a hard shell with surprises inside.',
+	'Somewhere tonight, a ghost is still counting a crib from 1923.',
+	'{A} isn’t afraid of the skunk line, not even on Halloween.',
+	'{A} has a spooky knack for cutting a jack.',
+	'{A} and {B} have both been seen near the pumpkin patch, practicing their fifteens.',
+];
+
+export const thanksgivingFunFacts: readonly string[] = [
+	'Cribbage has been played at Thanksgiving tables for centuries, right after the pie.',
+	'Fifteen two, fifteen four, and seconds of pie for the board.',
+	'A turkey has a wishbone. A cribbage player has a five in the crib. Both are wishing.',
+	'Tonight, the cribbage boards are thankful for every peg in every hole.',
+	'The leaves are falling outside. In here, it’s only the cards.',
+	'The fives in every deck give thanks each November for all the fifteens they make.',
+	'A double run is like a second slice of pie: always welcome.',
+	'The cut card is the only card in the deck that arrives right before the gravy.',
+	'There are 52 cards in a deck and 121 holes on a board, and room at the table for everyone.',
+	'Thanksgiving tip: pass the cards to the left, and the pie to everyone.',
+	'Grace before the game: may every hand hold a fifteen.',
+	'{A} is grateful tonight for the five of hearts, and the five of hearts is grateful back.',
+	'{A} has saved room for pie, and for one more fifteen.',
+	'{A} and {B} are each giving thanks for a good cut tonight.',
+];
+
 // Each TV Theme's own Fun Facts: Classic adds none.
 export const tvThemeFunFacts: Record<TvTheme, readonly string[]> = {
 	classic: [],
@@ -169,5 +219,8 @@ export const tvThemeFunFacts: Record<TvTheme, readonly string[]> = {
 	summer: summerFunFacts,
 	fourthOfJuly: fourthOfJulyFunFacts,
 	lateSummer: lateSummerFunFacts,
+	oktoberfest: oktoberfestFunFacts,
+	halloween: halloweenFunFacts,
+	thanksgiving: thanksgivingFunFacts,
 	christmas: christmasFunFacts,
 };

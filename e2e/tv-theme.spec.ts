@@ -139,3 +139,105 @@ test('shows the artwork still in the TV Display’s thumbnail and the Bracket pe
 
 	expect(await countMovingArtwork(peek), 'artwork moving in the Bracket peek').toBe(0);
 });
+
+/*
+ * How far the countdown ring has filled and Oktoberfest's stein has drained, each from 0 to 1, read
+ * in one look so neither runs on between them: from the browser's own animations, since jsdom
+ * plays none. Undefined for one that isn't animating.
+ */
+const readRingAndStein = (tv: Page) =>
+	tv.evaluate(() => {
+		const readProgress = (testId: string) => {
+			const element = document.querySelector(`[data-testid="${testId}"]`)!;
+			const [animation] = element.getAnimations();
+			return animation ? Number(animation.effect!.getComputedTiming().progress) : undefined;
+		};
+		return {
+			ringFill: readProgress('countdown ring filling'),
+			steinDrained: readProgress('ring stein beer'),
+		};
+	});
+
+test('drains Oktoberfest’s stein as the ring fills, from the ring’s own start, and keeps it full under reduced motion', async ({
+	page: organizer,
+}) => {
+	await startTournament(organizer, { players: 6 });
+	// 6 Players open 3 first Matches; the Losers Bracket is drawn once all are played.
+	await playFirstMatchesWithLosersStaying(organizer, { firstMatchCount: 3 });
+	await chooseTvTheme(organizer, 'Oktoberfest');
+	const tv = await openTv(organizer, tvSizes[0]);
+	// A new time starts the cycle again, so the screen's time is known from here.
+	const secondsInput = organizer.getByLabel('Seconds per TV screen');
+	await secondsInput.fill('10');
+	await secondsInput.press('Enter');
+	const halfAScreenMs = 5000;
+	await tv.waitForTimeout(halfAScreenMs);
+
+	await tv.reload();
+	await expect(tv.getByTestId('ring stein beer')).toBeAttached();
+
+	const { ringFill, steinDrained } = await readRingAndStein(tv);
+	// Half drained, give or take the reload's time, and as drained as the ring is full.
+	expect(steinDrained).toBeGreaterThan(0.3);
+	expect(steinDrained).toBeLessThan(0.7);
+	expect(Math.abs(steinDrained! - ringFill!)).toBeLessThan(0.05);
+
+	await tv.emulateMedia({ reducedMotion: 'reduce' });
+
+	expect(
+		(await readRingAndStein(tv)).steinDrained,
+		'the stein draining under reduced motion',
+	).toBeUndefined();
+});
+
+// How many slices of a pie the ring motif cuts, one eaten at each sixth of the screen's time.
+const pieSliceCount = 6;
+
+/*
+ * How far the countdown ring has filled, from 0 to 1, and how many of Thanksgiving's pie slices are
+ * still on the plate, and still animating, read in one look so the ring doesn't run on between
+ * them.
+ */
+const readRingAndPie = (tv: Page) =>
+	tv.evaluate(() => {
+		const ring = document.querySelector('[data-testid="countdown ring filling"]')!;
+		const [ringAnimation] = ring.getAnimations();
+		const eatenSlices = [...document.querySelectorAll('[data-testid="ring pie slice eaten"]')];
+		return {
+			ringFill: Number(ringAnimation.effect!.getComputedTiming().progress),
+			slicesLeft: eatenSlices.filter((slice) => getComputedStyle(slice).opacity === '0')
+				.length,
+			slicesEating: eatenSlices.filter((slice) => slice.getAnimations().length > 0).length,
+		};
+	});
+
+test('eats Thanksgiving’s pie a slice at each sixth of the ring, from the ring’s own start, and leaves it whole under reduced motion', async ({
+	page: organizer,
+}) => {
+	await startTournament(organizer, { players: 6 });
+	// 6 Players open 3 first Matches; the Losers Bracket is drawn once all are played.
+	await playFirstMatchesWithLosersStaying(organizer, { firstMatchCount: 3 });
+	await chooseTvTheme(organizer, 'Thanksgiving');
+	const tv = await openTv(organizer, tvSizes[0]);
+	// A new time starts the cycle again, so the screen's time is known from here.
+	const secondsInput = organizer.getByLabel('Seconds per TV screen');
+	await secondsInput.fill('12');
+	await secondsInput.press('Enter');
+	// Halfway between the second and third slices' times, at 4 and 6 seconds.
+	await tv.waitForTimeout(5000);
+
+	await tv.reload();
+	await expect(tv.getByTestId('ring pie slice eaten')).toHaveCount(pieSliceCount);
+
+	const { ringFill, slicesLeft } = await readRingAndPie(tv);
+	expect(ringFill).toBeGreaterThan(2 / pieSliceCount);
+	expect(ringFill).toBeLessThan(3 / pieSliceCount);
+	expect(slicesLeft, `slices left with the ring ${ringFill.toFixed(2)} full`).toBe(4);
+
+	await tv.emulateMedia({ reducedMotion: 'reduce' });
+
+	expect(await readRingAndPie(tv)).toMatchObject({
+		slicesLeft: pieSliceCount,
+		slicesEating: 0,
+	});
+});

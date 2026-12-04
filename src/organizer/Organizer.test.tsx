@@ -92,9 +92,8 @@ const chooseTvTheme = async (user: User, tvThemeName: string) => {
 	await user.click(tvSection.getByRole('menuitemradio', { name: tvThemeName }));
 };
 
-// A night in December, whose TV Theme is Christmas, and one in November, which has none yet.
+// A night in December, whose TV Theme is Christmas.
 const decemberNight = new Date(2026, 11, 17, 19, 30);
-const novemberNight = new Date(2026, 10, 9, 19, 30);
 
 // The step bar: Register, House Rules, Draw, Now playing and Finished.
 const getStepBar = () => screen.getByRole('list', { name: 'Tournament steps' });
@@ -386,6 +385,9 @@ describe('the theme menu', () => {
 			{ name: 'Summer Jun', isChosen: false },
 			{ name: 'Fourth of July Jul', isChosen: false },
 			{ name: 'Late Summer Aug', isChosen: false },
+			{ name: 'Oktoberfest Sep', isChosen: false },
+			{ name: 'Halloween Oct', isChosen: false },
+			{ name: 'Thanksgiving Nov', isChosen: false },
 			{ name: 'Christmas Dec', isChosen: true },
 		]);
 		expect(listThemeChoices('This screen')).toEqual([
@@ -416,6 +418,9 @@ describe('the theme menu', () => {
 			{ name: 'Summer Jun', isChosen: false },
 			{ name: 'Fourth of July Jul', isChosen: false },
 			{ name: 'Late Summer Aug', isChosen: false },
+			{ name: 'Oktoberfest Sep', isChosen: false },
+			{ name: 'Halloween Oct', isChosen: false },
+			{ name: 'Thanksgiving Nov', isChosen: false },
 			{ name: 'Christmas Dec', isChosen: false },
 		]);
 		expect(listThemeChoices('This screen')[0]).toEqual({
@@ -429,15 +434,6 @@ describe('the theme menu', () => {
 		expect(session.store.load()?.tvTheme).toBeUndefined();
 		await openThemeMenu(user);
 		expect(screen.getByRole('menuitemradio', { name: 'Christmas Dec' })).toBeChecked();
-	});
-
-	it('ticks Classic for a Tournament in a month without its TV Theme yet', async () => {
-		vi.setSystemTime(novemberNight);
-		const user = showOrganizer();
-
-		await openThemeMenu(user);
-
-		expect(screen.getByRole('menuitemradio', { name: 'Classic' })).toBeChecked();
 	});
 
 	it('moves through both sections of the theme menu by keyboard, and picks a TV Theme with Enter', async () => {
@@ -454,10 +450,10 @@ describe('the theme menu', () => {
 		await user.keyboard('{ArrowDown}');
 		expect(screen.getByRole('menuitemradio', { name: 'Same as laptop' })).toHaveFocus();
 		await user.keyboard('{ArrowUp}{ArrowUp}');
-		expect(screen.getByRole('menuitemradio', { name: 'Late Summer Aug' })).toHaveFocus();
+		expect(screen.getByRole('menuitemradio', { name: 'Thanksgiving Nov' })).toHaveFocus();
 		await user.keyboard('{Enter}');
 
-		expect(session.store.load()?.tvTheme).toBe('lateSummer');
+		expect(session.store.load()?.tvTheme).toBe('thanksgiving');
 		expect(themeButton).toHaveFocus();
 		expect(readScreenTheme()).toBe('light');
 	});

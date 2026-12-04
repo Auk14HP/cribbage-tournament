@@ -352,6 +352,72 @@
 		--tv-swatch-second: #c0622a;
 	}
 
+	/*
+	 * Oktoberfest: a Bavarian blue, apart from New Year's midnight and the Fourth of July's royal, beer gold for what
+	 * the room looks for and the winners' path, and blue-and-white diamonds along the top.
+	 */
+	[data-tv-theme='oktoberfest'] {
+		--tv-ground: #0e3a6e;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffd23f;
+		--tv-on-champion: #0e3a6e;
+		--tv-muted: #dbe7f5;
+		--tv-fun-fact: #e8f0f9;
+		--tv-held: #bccfe6;
+		--tv-lost: #a5bfdd;
+		--tv-on-champion-lost: #4a4220;
+		--tv-line: #5f86b8;
+		--tv-path: #ffd23f;
+		--tv-ring: #f2b632;
+		--tv-ring-track: #1f4d85;
+		--tv-swatch-first: #3a86d6;
+		--tv-swatch-second: #f2b632;
+	}
+
+	/*
+	 * Halloween: a witching violet, pumpkin orange for what the room looks for, a slime-green path far lighter than
+	 * the violet lines, and bunting with bats along the top.
+	 */
+	[data-tv-theme='halloween'] {
+		--tv-ground: #36156c;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffa94f;
+		--tv-on-champion: #36156c;
+		--tv-muted: #e6d8f2;
+		--tv-fun-fact: #efe5f7;
+		--tv-held: #ccb6e0;
+		--tv-lost: #b9a0d2;
+		--tv-on-champion-lost: #4a2a1a;
+		--tv-line: #8a6ab0;
+		--tv-path: #b4f06a;
+		--tv-ring: #ff8a1f;
+		--tv-ring-track: #4c2a85;
+		--tv-swatch-first: #ff8a1f;
+		--tv-swatch-second: #8c63c9;
+	}
+
+	/*
+	 * Thanksgiving: a deep cranberry, harvest gold for what the room looks for and the winners' path, and falling
+	 * leaves along the top.
+	 */
+	[data-tv-theme='thanksgiving'] {
+		--tv-ground: #5a1228;
+		--tv-ink: #ffffff;
+		--tv-highlight: #ffc94a;
+		--tv-on-champion: #5a1228;
+		--tv-muted: #f7dde2;
+		--tv-fun-fact: #fae8eb;
+		--tv-held: #e7bfc8;
+		--tv-lost: #dcaab5;
+		--tv-on-champion-lost: #5e3a14;
+		--tv-line: #a8667a;
+		--tv-path: #ffc94a;
+		--tv-ring: #f08a2c;
+		--tv-ring-track: #76283f;
+		--tv-swatch-first: #d9542b;
+		--tv-swatch-second: #7a4524;
+	}
+
 	/* Christmas: a deep pine green, gold for what the room looks for, and a string of lights along the top. */
 	[data-tv-theme='christmas'] {
 		--tv-ground: #0c2418;
@@ -409,6 +475,45 @@
 		}
 		to {
 			stroke-dashoffset: 0;
+		}
+	}
+}
+
+/*
+ * Oktoberfest's ring motif drains in step with the countdown ring: the beer sinks its own height, out of its
+ * glass, over the screen's time, from the same variables as the ring, so a TV reloaded mid-screen shows it as
+ * drained as the ring is full. Its element sets transform-box: fill-box, so 100% is its own height.
+ */
+@theme inline {
+	--animate-drain: drain var(--countdown-duration) linear calc(-1 * var(--countdown-elapsed, 0s))
+		forwards;
+
+	@keyframes drain {
+		from {
+			transform: translateY(0);
+		}
+		to {
+			transform: translateY(100%);
+		}
+	}
+}
+
+/*
+ * Thanksgiving's ring motif is eaten a slice at a time in step with the countdown ring: each eaten slice, a
+ * wedge of bare tin, appears over the pie at its own share of the screen's time (--slice-share, which each sets),
+ * from the same variables as the ring, so a TV reloaded mid-screen shows as many slices eaten as the ring has
+ * filled sixths. Hidden until then, and for good under reduced motion.
+ */
+@theme inline {
+	--animate-eat-slice: eat-slice calc(var(--countdown-duration) * var(--slice-share)) step-end
+		calc(-1 * var(--countdown-elapsed, 0s)) forwards;
+
+	@keyframes eat-slice {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
 		}
 	}
 }
