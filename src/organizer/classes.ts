@@ -46,6 +46,12 @@ export const confirmColours = {
 	safe: 'bg-fill text-on-fill hover:brightness-95',
 };
 export const textInput = 'rounded border border-line bg-canvas px-3 py-1.5 text-ink';
+/*
+ * A dropdown's own box: a text box without the browser's caret, its right padding room for the
+ * chevron `Select` draws instead (0.75rem in, 0.75rem wide) and 0.5rem between it and the longest
+ * option.
+ */
+export const select = `${textInput} appearance-none pr-8`;
 
 export const dialogBox =
 	'm-auto max-w-lg rounded-lg bg-panel p-6 text-ink shadow-xl backdrop:bg-scrim';

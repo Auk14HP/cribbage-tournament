@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { Result } from '../result';
 import { clearHomeBoard, setHomeBoard, type BoardNumber, type Tournament } from '../tournament';
-import { textInput } from './classes';
+import { Select } from './Select';
 
 /*
  * Gives one Player a Home Board: a Player, or Nobody, and a Board from those set out.
@@ -47,10 +47,10 @@ export const HomeBoardPicker = ({
 		<>
 			<label className="mt-2 flex items-center gap-2">
 				Home Board for
-				<select
+				<Select
 					value={homeBoard?.player ?? ''}
 					onChange={(event) => pickPlayer(event.target.value)}
-					className={`${textInput} flex-1`}
+					className="min-w-0 flex-1"
 				>
 					<option value="">Nobody</option>
 					{tournament.players.map((player) => (
@@ -58,22 +58,21 @@ export const HomeBoardPicker = ({
 							{player.name}
 						</option>
 					))}
-				</select>
+				</Select>
 			</label>
 			<label className="mt-2 flex items-center gap-2">
 				Board
-				<select
+				<Select
 					value={board ?? ''}
 					disabled={boards.length === 0}
 					onChange={(event) => pickBoard(event.target.value)}
-					className={textInput}
 				>
 					{boards.map((number) => (
 						<option key={number} value={number}>
 							{number}
 						</option>
 					))}
-				</select>
+				</Select>
 			</label>
 		</>
 	);
