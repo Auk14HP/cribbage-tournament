@@ -13,7 +13,11 @@ import type { Tournament } from './types';
 export const houseRules: readonly string[] = [
 	'31 scores 2 points. No extra point for the go.',
 	'No muggins. Don’t claim points your opponent misses.',
-	'Lose your first game? You’re welcome to stay for the Losers Bracket.',
+	/*
+	 * Told to the opponent rather than the Organizer, so whichever Player reports the result
+	 * can say at once whether the loser is staying, as recording it asks.
+	 */
+	'Lose your first game? Tell your opponent whether you’re staying for the Losers Bracket.',
 	'Tell the Organizer who won as soon as your game ends.',
 ];
 

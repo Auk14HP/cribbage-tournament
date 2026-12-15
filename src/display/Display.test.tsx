@@ -327,7 +327,12 @@ describe('the House Rules screen', () => {
 		expect(findLatestHouseRule()).toHaveTextContent('31 scores 2 points.');
 
 		saveOutcome(session, showAllHouseRules(tournament));
-		expect(listHouseRulesText()).toHaveLength(4);
+		expect(listHouseRulesText()).toEqual([
+			'31 scores 2 points. No extra point for the go.',
+			'No muggins. Don’t claim points your opponent misses.',
+			'Lose your first game? Tell your opponent whether you’re staying for the Losers Bracket.',
+			'Tell the Organizer who won as soon as your game ends.',
+		]);
 		expect(findLatestHouseRule()).toHaveTextContent(
 			'Tell the Organizer who won as soon as your game ends.',
 		);
