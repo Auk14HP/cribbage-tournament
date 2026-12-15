@@ -15,7 +15,7 @@ PLAYERS=29 BOARDS=16 DRAW=1 START=1 npm run screens
 
 Each option takes the screenshots further through the night; the script's header comment lists every option and the file names it writes. Images land in `test-results/screens/` (gitignored), one per moment the script reaches. `npm run e2e` empties `test-results/` when it starts, so take screenshots after it, or copy them out first. Shoot the field sizes at the edges of the change: the largest field (32 fills every Board card) and an odd one where a Player waits for a winner (21).
 
-A whole TV screenshot is costly to open, and judging a screen from across the room needs only half its size. Open a half-size copy first (`sips -Z 960 test-results/screens/tv-draw.png --out <scratchpad>/tv-draw-small.png`), and a crop when checking one detail, such as whether a long name is cut (`sips -c <height> <width> --cropOffset <y> <x> <file> --out <crop>`: height before width, y before x; an offset of `0 0` crops from the centre, so take the top edge from `1 0`). Open the full image only for what those can't show.
+A whole TV screenshot is costly to open, and judging a screen from across the room needs only half its size. Open a half-size copy first (`sips -Z 960 test-results/screens/tv-draw.png --out <scratchpad>/tv-draw-small.png`), and a crop when checking one detail, such as whether a long name is cut (`sips -c <height> <width> --cropOffset <y> <x> <file> --out <crop>`: height before width, y before x; an offset of `0 0` crops from the centre, so take the top edge from `1 0`). Open the full image only for what those can't show. A detail only a few pixels across, such as an icon, a caret or a border, is too small to judge even in a crop: cut a tight crop around it and scale it up about 10× (`sips -z <height×10> <width×10> <crop> --out <close-up>`), then look at its shape, such as whether a point is sharp and both strokes are the same weight.
 
 When the change shows a moment the script doesn't reach yet (a Forfeit, the Losers Bracket), add that step to `screens/screens.spec.ts` behind its own variable, so the script grows with the app.
 
@@ -35,12 +35,12 @@ Done when every screen the change touches has been screenshotted and looked at, 
 
 A PR that changes a screen shows it, before and after, in its Evidence section. `gh` can't upload images, so `screens/publish.sh` hosts them: it adds the files to the `pr-screenshots` branch, which is never merged, and prints a Markdown table with each screen's before and after side by side, so a reviewer compares them at a glance instead of scrolling between them. It builds the commit in a scratch index, so the working tree and the current branch stay put and the pre-commit hook doesn't run.
 
-1. **Before:** shoot `main` from a worktree in the scratchpad, with the same options as the after, and the project's `node_modules` linked in:
+1. **Before:** shoot `main` from a worktree in the scratchpad, with the same options as the after, and a copy of the project's `node_modules` (`cp -c` clones it, so it is quick and takes no space). The copy lives inside the worktree, so Vite serves the Inter font from it; it refuses to serve a font from outside, and the screens script fails on a page drawn without Inter:
 
     ```bash
     git fetch origin main
     git worktree add --detach <scratchpad>/main origin/main
-    ln -s "$PWD/node_modules" <scratchpad>/main/node_modules
+    cp -cR node_modules <scratchpad>/main/node_modules
     ```
 
     Then run `CI=1 npm run screens` inside `<scratchpad>/main`. `CI=1` makes it start its own dev server from `main` rather than reuse one already on the port, which may be the branch's and would shoot the branch. If it reports the port taken, stop that server and run it again. Skip the before for a screen that is new.
