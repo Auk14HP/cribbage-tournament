@@ -17,7 +17,7 @@ export const houseRules: readonly string[] = [
 	 * The loser tells their opponent rather than the Organizer: the opponent may be the one who
 	 * reports the result, and then knows whether the loser is staying when it is entered.
 	 */
-	'Lose your first game? Tell your opponent if you’re staying for the Losers Bracket.',
+	'Lose your first game? Tell your opponent whether you’ll stay for the Losers Bracket.',
 	'Tell the Organizer who won as soon as your game ends.',
 ];
 
