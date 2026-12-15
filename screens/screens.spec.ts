@@ -75,6 +75,21 @@ test('screens', async ({ context, page: organizer }) => {
 		await organizer.emulateMedia({ colorScheme: laptopScheme });
 	}
 	await organizer.goto(`/?players=${players}&boards=${boards}`);
+	/*
+	 * A shot drawn in the browser's fallback font shifts every line of text against one drawn in
+	 * Inter, which hides the change a before and after are meant to show. Vite refuses to serve the
+	 * font from a `node_modules` outside the project, such as one symlinked into a worktree.
+	 */
+	await expect
+		.poll(() =>
+			organizer.evaluate(async () => {
+				await document.fonts.ready;
+				return [...document.fonts].some(
+					(face) => face.family.includes('Inter') && face.status === 'loaded',
+				);
+			}),
+		)
+		.toBe(true);
 	const tv = await context.newPage();
 	await tv.setViewportSize({ width: 1920, height: 1080 });
 	await tv.goto('/display');
