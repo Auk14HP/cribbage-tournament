@@ -139,25 +139,29 @@ const BracketColumn = ({
 );
 
 /*
- * The winner bright and the loser faded. On the final once it has a champion, the loser takes the
- * champion card's own faded shade, since the card is drawn in the highlight colour.
+ * The winner bright and the loser faded and struck through: a TV that boosts its brightness can
+ * wash out the gap between the two shades, but not the line. The line is drawn a tenth of the
+ * letters' height thick, so it reads across the room, and takes no room of its own. On the final
+ * once it has a champion, the loser takes the champion card's own faded shade, since the card is
+ * drawn in the highlight colour.
  */
-const getPlayerShade = (match: BracketMatch, player: BracketPlayer, champion?: Player) => {
+const getPlayerStyle = (match: BracketMatch, player: BracketPlayer, champion?: Player) => {
 	if (match.winner === undefined) {
 		return '';
 	}
 	if (player && 'id' in player && player.id === match.winner.id) {
 		return 'font-bold';
 	}
-	return champion ? 'text-tv-on-champion-lost' : 'text-tv-lost';
+	const struckThrough = 'line-through decoration-[0.1em]';
+	return `${struckThrough} ${champion ? 'text-tv-on-champion-lost' : 'text-tv-lost'}`;
 };
 
 /*
- * A Match's two Players: the winner bright, the loser faded, a Player still to come as a dash,
- * and a place held for a Bye Player as their name with a question mark. A Match holding a
- * Board names it. A Match on the path of a Player still in the bracket has a border in the TV
- * Theme's path colour (green in Classic). The final fills with the highlight colour (yellow in
- * Classic) once it has a champion.
+ * A Match's two Players: the winner bright, the loser faded and struck through, a Player still
+ * to come as a dash, and a place held for a Bye Player as their name with a question mark. A
+ * Match holding a Board names it. A Match on the path of a Player still in the bracket has a
+ * border in the TV Theme's path colour (green in Classic). The final fills with the highlight
+ * colour (yellow in Classic) once it has a champion.
  */
 const MatchBox = ({
 	match,
@@ -177,11 +181,11 @@ const MatchBox = ({
 		)}
 		<MatchPlayer
 			player={match.players[0]}
-			shade={getPlayerShade(match, match.players[0], champion)}
+			playerStyle={getPlayerStyle(match, match.players[0], champion)}
 		/>
 		<MatchPlayer
 			player={match.players[1]}
-			shade={getPlayerShade(match, match.players[1], champion)}
+			playerStyle={getPlayerStyle(match, match.players[1], champion)}
 		/>
 	</div>
 );
@@ -192,7 +196,7 @@ const MatchBox = ({
  * their first Match and stay. It needs no more room than a name. One line, cut short with an
  * ellipsis. It may break anywhere, so it never holds its column wider than it needs.
  */
-const MatchPlayer = ({ player, shade }: { player: BracketPlayer; shade: string }) => {
+const MatchPlayer = ({ player, playerStyle }: { player: BracketPlayer; playerStyle: string }) => {
 	if (player && 'placeHeldFor' in player) {
 		return (
 			<span className="text-tv-held line-clamp-1 break-all italic">
@@ -200,5 +204,5 @@ const MatchPlayer = ({ player, shade }: { player: BracketPlayer; shade: string }
 			</span>
 		);
 	}
-	return <span className={`line-clamp-1 break-all ${shade}`}>{player?.name ?? '—'}</span>;
+	return <span className={`line-clamp-1 break-all ${playerStyle}`}>{player?.name ?? '—'}</span>;
 };

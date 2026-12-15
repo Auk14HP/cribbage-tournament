@@ -34,6 +34,7 @@ import {
 	tvThemeMonths,
 	tvThemeNames,
 	type BracketName,
+	type MatchOnBoard,
 	type Player,
 	type Tournament,
 } from '../tournament';
@@ -428,6 +429,42 @@ describe('Tonight’s Draw screen', () => {
 });
 
 describe('the Winners Bracket screen', () => {
+	it('strikes through a finished Match’s loser, in the bracket and on the final once it has a champion', () => {
+		const session = showDisplay();
+		const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann'], { boards: 2 });
+		const started = expectOk(start(drawn));
+		let tournament = expectOk(chooseTvScreen(started, 'winnersBracket'));
+		const [firstMatch, secondMatch] = getMatchesOnBoards(tournament) as [
+			MatchOnBoard,
+			MatchOnBoard,
+		];
+		const [firstWinner, firstLoser] = firstMatch.players as [Player, Player];
+		const [secondWinner, secondLoser] = secondMatch.players as [Player, Player];
+		tournament = expectOk(
+			recordWinner(tournament, firstMatch.match, firstWinner.id, 'leaving'),
+		);
+		tournament = expectOk(
+			recordWinner(tournament, secondMatch.match, secondWinner.id, 'leaving'),
+		);
+		saveTournament(session, tournament);
+
+		const listStruckThrough = (name: string) =>
+			screen.getAllByText(name).map((n) => n.classList.contains('line-through'));
+		expect(listStruckThrough(firstLoser.name)).toEqual([true]);
+		expect(listStruckThrough(secondLoser.name)).toEqual([true]);
+		// Each winner is in Round 1 and the final, still to play, so neither is struck through.
+		expect(listStruckThrough(firstWinner.name)).toEqual([false, false]);
+		expect(listStruckThrough(secondWinner.name)).toEqual([false, false]);
+
+		const [finalMatch] = getMatchesOnBoards(tournament);
+		tournament = expectOk(recordWinner(tournament, finalMatch.match, secondWinner.id));
+		saveTournament(session, tournament);
+
+		const finalCard = within(screen.getByRole('list', { name: 'Final' }));
+		expect(finalCard.getByText(firstWinner.name)).toHaveClass('line-through');
+		expect(finalCard.getByText(secondWinner.name)).not.toHaveClass('line-through');
+	});
+
 	it('shows the bracket after Start, with Bye Players in Round 2, updating live', () => {
 		const session = showDisplay();
 		const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue'], { boards: 2 });
