@@ -1,4 +1,4 @@
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import {
 	answerIsLoserStayingDialogIfAsked,
 	confirmDrawFromHouseRules,
@@ -11,6 +11,24 @@ import {
 } from '../e2e/setUpTournament';
 import { findLongestNamedButton } from '../e2e/textFits';
 import { chooseTvTheme } from '../e2e/tvTheme';
+
+/*
+ * Fails the run unless the page has loaded the Inter font. A shot drawn in the browser's fallback
+ * font shifts every line of text against one drawn in Inter, hiding the change a before and after
+ * are meant to show.
+ */
+const expectInterLoaded = async (page: Page) => {
+	await expect
+		.poll(() =>
+			page.evaluate(async () => {
+				await document.fonts.ready;
+				return [...document.fonts].some(
+					(face) => face.family.includes('Inter') && face.status === 'loaded',
+				);
+			}),
+		)
+		.toBe(true);
+};
 
 // Whether the element shows within the time, rather than failing the run when it doesn't.
 const isShownWithin = async (element: Locator, timeout: number) => {
@@ -75,21 +93,7 @@ test('screens', async ({ context, page: organizer }) => {
 		await organizer.emulateMedia({ colorScheme: laptopScheme });
 	}
 	await organizer.goto(`/?players=${players}&boards=${boards}`);
-	/*
-	 * A shot drawn in the browser's fallback font shifts every line of text against one drawn in
-	 * Inter, which hides the change a before and after are meant to show. Vite refuses to serve the
-	 * font from a `node_modules` outside the project, such as one symlinked into a worktree.
-	 */
-	await expect
-		.poll(() =>
-			organizer.evaluate(async () => {
-				await document.fonts.ready;
-				return [...document.fonts].some(
-					(face) => face.family.includes('Inter') && face.status === 'loaded',
-				);
-			}),
-		)
-		.toBe(true);
+	await expectInterLoaded(organizer);
 	const tv = await context.newPage();
 	await tv.setViewportSize({ width: 1920, height: 1080 });
 	await tv.goto('/display');
