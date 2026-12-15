@@ -18,9 +18,14 @@ const BoardSelect = ({ onChange }: { onChange: (value: string) => void }) => (
 );
 
 describe('Select', () => {
-	it('is named by its label alone, its chevron unannounced', () => {
+	it('is named by its label', () => {
 		render(<BoardSelect onChange={() => {}} />);
 		expect(screen.getByRole('combobox', { name: 'Board' })).toHaveValue('1');
+	});
+
+	it('hides its chevron from screen readers', () => {
+		const { container } = render(<BoardSelect onChange={() => {}} />);
+		expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
 	});
 
 	it('passes the option picked to its onChange', async () => {
