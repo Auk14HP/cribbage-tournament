@@ -434,23 +434,30 @@ describe('the Winners Bracket screen', () => {
 		const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann'], { boards: 2 });
 		const started = expectOk(start(drawn));
 		let tournament = expectOk(chooseTvScreen(started, 'winnersBracket'));
-		const [first, second] = getMatchesOnBoards(tournament) as [MatchOnBoard, MatchOnBoard];
-		const [firstWinner, firstLoser] = first.players as [Player, Player];
-		const [secondWinner, secondLoser] = second.players as [Player, Player];
-		tournament = expectOk(recordWinner(tournament, first.match, firstWinner.id, 'leaving'));
-		tournament = expectOk(recordWinner(tournament, second.match, secondWinner.id, 'leaving'));
+		const [firstMatch, secondMatch] = getMatchesOnBoards(tournament) as [
+			MatchOnBoard,
+			MatchOnBoard,
+		];
+		const [firstWinner, firstLoser] = firstMatch.players as [Player, Player];
+		const [secondWinner, secondLoser] = secondMatch.players as [Player, Player];
+		tournament = expectOk(
+			recordWinner(tournament, firstMatch.match, firstWinner.id, 'leaving'),
+		);
+		tournament = expectOk(
+			recordWinner(tournament, secondMatch.match, secondWinner.id, 'leaving'),
+		);
 		saveTournament(session, tournament);
 
-		const isStruck = (name: string) =>
+		const listStruckThrough = (name: string) =>
 			screen.getAllByText(name).map((n) => n.classList.contains('line-through'));
-		expect(isStruck(firstLoser.name)).toEqual([true]);
-		expect(isStruck(secondLoser.name)).toEqual([true]);
+		expect(listStruckThrough(firstLoser.name)).toEqual([true]);
+		expect(listStruckThrough(secondLoser.name)).toEqual([true]);
 		// Each winner is in Round 1 and the final, still to play, so neither is struck through.
-		expect(isStruck(firstWinner.name)).toEqual([false, false]);
-		expect(isStruck(secondWinner.name)).toEqual([false, false]);
+		expect(listStruckThrough(firstWinner.name)).toEqual([false, false]);
+		expect(listStruckThrough(secondWinner.name)).toEqual([false, false]);
 
-		const [final] = getMatchesOnBoards(tournament);
-		tournament = expectOk(recordWinner(tournament, final.match, secondWinner.id));
+		const [finalMatch] = getMatchesOnBoards(tournament);
+		tournament = expectOk(recordWinner(tournament, finalMatch.match, secondWinner.id));
 		saveTournament(session, tournament);
 
 		const finalCard = within(screen.getByRole('list', { name: 'Final' }));

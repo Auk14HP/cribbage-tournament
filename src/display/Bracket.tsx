@@ -145,7 +145,7 @@ const BracketColumn = ({
  * once it has a champion, the loser takes the champion card's own faded shade, since the card is
  * drawn in the highlight colour.
  */
-const getPlayerShade = (match: BracketMatch, player: BracketPlayer, champion?: Player) => {
+const getPlayerStyle = (match: BracketMatch, player: BracketPlayer, champion?: Player) => {
 	if (match.winner === undefined) {
 		return '';
 	}
@@ -181,11 +181,11 @@ const MatchBox = ({
 		)}
 		<MatchPlayer
 			player={match.players[0]}
-			shade={getPlayerShade(match, match.players[0], champion)}
+			playerStyle={getPlayerStyle(match, match.players[0], champion)}
 		/>
 		<MatchPlayer
 			player={match.players[1]}
-			shade={getPlayerShade(match, match.players[1], champion)}
+			playerStyle={getPlayerStyle(match, match.players[1], champion)}
 		/>
 	</div>
 );
@@ -196,7 +196,7 @@ const MatchBox = ({
  * their first Match and stay. It needs no more room than a name. One line, cut short with an
  * ellipsis. It may break anywhere, so it never holds its column wider than it needs.
  */
-const MatchPlayer = ({ player, shade }: { player: BracketPlayer; shade: string }) => {
+const MatchPlayer = ({ player, playerStyle }: { player: BracketPlayer; playerStyle: string }) => {
 	if (player && 'placeHeldFor' in player) {
 		return (
 			<span className="text-tv-held line-clamp-1 break-all italic">
@@ -204,5 +204,5 @@ const MatchPlayer = ({ player, shade }: { player: BracketPlayer; shade: string }
 			</span>
 		);
 	}
-	return <span className={`line-clamp-1 break-all ${shade}`}>{player?.name ?? '—'}</span>;
+	return <span className={`line-clamp-1 break-all ${playerStyle}`}>{player?.name ?? '—'}</span>;
 };

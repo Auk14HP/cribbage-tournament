@@ -1,7 +1,9 @@
 /*
  * Checks the style sheet gives every TV Theme the core lists a value for every TV colour, so a new
- * TV Theme whose colours are missing fails `npm run check`, not only the browser tests. Read as
- * text, since a test can't load the style sheet as styles.
+ * TV Theme whose colours are missing fails `npm run check`, not only the browser tests, and holds
+ * each TV Theme's loser shades between 4.5:1 and 5:1 on what is behind them, so a loser stays
+ * readable and well below the names. Read as text, since a test can't load the style sheet as
+ * styles.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -74,10 +76,10 @@ const readLinearRgb = (colour: string): number[] => {
 const measureLuminance = ([r, g, b]: number[]): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
 // The contrast between two TV colours of a TV Theme, as WCAG measures it, such as 4.5 for 4.5:1.
-const measureContrast = (tvTheme: string, first: string, second: string): number => {
+const measureContrast = (tvTheme: string, textRole: string, behindRole: string): number => {
 	const [lighter, darker] = [
-		measureTvColourLuminance(tvTheme, first),
-		measureTvColourLuminance(tvTheme, second),
+		measureTvColourLuminance(tvTheme, textRole),
+		measureTvColourLuminance(tvTheme, behindRole),
 	].sort((x, y) => y - x);
 	return (lighter + 0.05) / (darker + 0.05);
 };
