@@ -34,6 +34,7 @@ import {
 	tvThemeMonths,
 	tvThemeNames,
 	type BracketName,
+	type MatchOnBoard,
 	type Player,
 	type Tournament,
 } from '../tournament';
@@ -428,6 +429,35 @@ describe('Tonight’s Draw screen', () => {
 });
 
 describe('the Winners Bracket screen', () => {
+	it('strikes through a finished Match’s loser, in the bracket and on the final once it has a champion', () => {
+		const session = showDisplay();
+		const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue', 'Ann'], { boards: 2 });
+		const started = expectOk(start(drawn));
+		let tournament = expectOk(chooseTvScreen(started, 'winnersBracket'));
+		const [first, second] = getMatchesOnBoards(tournament) as [MatchOnBoard, MatchOnBoard];
+		const [firstWinner, firstLoser] = first.players as [Player, Player];
+		const [secondWinner, secondLoser] = second.players as [Player, Player];
+		tournament = expectOk(recordWinner(tournament, first.match, firstWinner.id, 'leaving'));
+		tournament = expectOk(recordWinner(tournament, second.match, secondWinner.id, 'leaving'));
+		saveTournament(session, tournament);
+
+		const isStruck = (name: string) =>
+			screen.getAllByText(name).map((n) => n.classList.contains('line-through'));
+		expect(isStruck(firstLoser.name)).toEqual([true]);
+		expect(isStruck(secondLoser.name)).toEqual([true]);
+		// Each winner is in Round 1 and the final, still to play, so neither is struck through.
+		expect(isStruck(firstWinner.name)).toEqual([false, false]);
+		expect(isStruck(secondWinner.name)).toEqual([false, false]);
+
+		const [final] = getMatchesOnBoards(tournament);
+		tournament = expectOk(recordWinner(tournament, final.match, secondWinner.id));
+		saveTournament(session, tournament);
+
+		const finalCard = within(screen.getByRole('list', { name: 'Final' }));
+		expect(finalCard.getByText(firstWinner.name)).toHaveClass('line-through');
+		expect(finalCard.getByText(secondWinner.name)).not.toHaveClass('line-through');
+	});
+
 	it('shows the bracket after Start, with Bye Players in Round 2, updating live', () => {
 		const session = showDisplay();
 		const drawn = setUpDraw(['Dave K.', 'Big Dave', 'Sue'], { boards: 2 });

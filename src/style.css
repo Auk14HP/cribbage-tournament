@@ -136,7 +136,8 @@
  * countdown ring's filling (ring) and track (ring-track), and the two colours the TV Theme is known by, split
  * corner to corner in its swatch in the palette menu (swatch-first and swatch-second). Names, headings and
  * bracket text read at 7:1 or more on what is behind them, secondary text and a loser at 4.5:1
- * (e2e/tv-theme.spec.ts).
+ * (e2e/tv-theme.spec.ts). A loser reads at no more than 5:1, so it stays as far below the names as reading
+ * allows (scripts/tvThemeColours.test.ts).
  *
  * Every TV Theme but Classic draws a border along the top of the safe area, in a band --tv-border-band tall that
  * the screens start below. A heading set solid, with no line spacing (the House Rules' and the brackets'), has
@@ -164,11 +165,11 @@
 		--tv-fun-fact: var(--color-gray-200);
 		--tv-held: var(--color-gray-400);
 		/*
-		 * A Match's loser is a grey of its own: gray-500 reads at only 4.3:1 on black, below the 4.5:1 a loser
-		 * needs, and no Tailwind grey falls between it and gray-400, which is far brighter.
+		 * A Match's loser is a grey of its own, as is the champion card's: a loser reads between 4.5:1 and 5:1 on
+		 * what is behind it, and no Tailwind grey falls in that range on black or on yellow-300.
 		 */
-		--tv-lost: #7c8494;
-		--tv-on-champion-lost: var(--color-gray-700);
+		--tv-lost: #727987;
+		--tv-on-champion-lost: #565f6f;
 		--tv-line: var(--color-gray-500);
 		--tv-path: var(--color-green-400);
 		--tv-ring: var(--color-white);
@@ -190,8 +191,8 @@
 		--tv-muted: #d6dbf0;
 		--tv-fun-fact: #e4e7f5;
 		--tv-held: #b8bfdc;
-		--tv-lost: #9ea6c8;
-		--tv-on-champion-lost: #3a3f5e;
+		--tv-lost: #7a81a2;
+		--tv-on-champion-lost: #5f5b60;
 		--tv-line: #5f6a99;
 		--tv-path: #ffd76a;
 		--tv-ring: #c7b3ff;
@@ -212,8 +213,8 @@
 		--tv-muted: #f2d7e0;
 		--tv-fun-fact: #f7e4ea;
 		--tv-held: #d9b9c4;
-		--tv-lost: #c69eac;
-		--tv-on-champion-lost: #6a2c42;
+		--tv-lost: #a07a88;
+		--tv-on-champion-lost: #7b3c52;
 		--tv-line: #925a70;
 		--tv-path: #ffd27a;
 		--tv-ring: #ff8fb3;
@@ -234,8 +235,8 @@
 		--tv-muted: #d2ebe3;
 		--tv-fun-fact: #e1f2ec;
 		--tv-held: #b2d0c6;
-		--tv-lost: #95bcb0;
-		--tv-on-champion-lost: #3d4a1a;
+		--tv-lost: #71988e;
+		--tv-on-champion-lost: #565a1d;
 		--tv-line: #4f7f74;
 		--tv-path: #ffcc33;
 		--tv-ring: #6fe38f;
@@ -256,8 +257,8 @@
 		--tv-muted: #e0dbef;
 		--tv-fun-fact: #ebe7f6;
 		--tv-held: #c3bcdb;
-		--tv-lost: #a9a1c9;
-		--tv-on-champion-lost: #4a4170;
+		--tv-lost: #8b84a9;
+		--tv-on-champion-lost: #6a5d70;
 		--tv-line: #6d6596;
 		--tv-path: #9be58f;
 		--tv-ring: #ffa6c9;
@@ -278,8 +279,8 @@
 		--tv-muted: #f0dcf3;
 		--tv-fun-fact: #f5e8f7;
 		--tv-held: #dcbfe2;
-		--tv-lost: #c9a3d1;
-		--tv-on-champion-lost: #5a2a64;
+		--tv-lost: #b48abd;
+		--tv-on-champion-lost: #7d4f5f;
 		--tv-line: #9a6aa6;
 		--tv-path: #9be58f;
 		--tv-ring: #7ee08a;
@@ -297,8 +298,8 @@
 		--tv-muted: #d3e7ee;
 		--tv-fun-fact: #e2f0f4;
 		--tv-held: #b3cfd9;
-		--tv-lost: #93b6c3;
-		--tv-on-champion-lost: #4a4320;
+		--tv-lost: #7396a3;
+		--tv-on-champion-lost: #695c28;
 		--tv-line: #4c7889;
 		--tv-path: #ffd84d;
 		--tv-ring: #ff9f2e;
@@ -320,8 +321,8 @@
 		--tv-muted: #e2eaff;
 		--tv-fun-fact: #edf2ff;
 		--tv-held: #c9d6f7;
-		--tv-lost: #b4c6f0;
-		--tv-on-champion-lost: #2a4290;
+		--tv-lost: #a6bae8;
+		--tv-on-champion-lost: #52608c;
 		--tv-line: #7f9be0;
 		--tv-path: #ffe27a;
 		--tv-ring: #ff6b62;
@@ -342,8 +343,8 @@
 		--tv-muted: #fbe3cf;
 		--tv-fun-fact: #fdeee2;
 		--tv-held: #ecc9ad;
-		--tv-lost: #e0b08c;
-		--tv-on-champion-lost: #6a3410;
+		--tv-lost: #c99875;
+		--tv-on-champion-lost: #824d18;
 		--tv-line: #b0714a;
 		--tv-path: #b8ef7a;
 		--tv-ring: #ffd23f;
@@ -364,8 +365,8 @@
 		--tv-muted: #dbe7f5;
 		--tv-fun-fact: #e8f0f9;
 		--tv-held: #bccfe6;
-		--tv-lost: #a5bfdd;
-		--tv-on-champion-lost: #4a4220;
+		--tv-lost: #8faccd;
+		--tv-on-champion-lost: #665925;
 		--tv-line: #5f86b8;
 		--tv-path: #ffd23f;
 		--tv-ring: #f2b632;
@@ -386,8 +387,8 @@
 		--tv-muted: #e6d8f2;
 		--tv-fun-fact: #efe5f7;
 		--tv-held: #ccb6e0;
-		--tv-lost: #b9a0d2;
-		--tv-on-champion-lost: #4a2a1a;
+		--tv-lost: #a68cc3;
+		--tv-on-champion-lost: #673e23;
 		--tv-line: #8a6ab0;
 		--tv-path: #b4f06a;
 		--tv-ring: #ff8a1f;
@@ -408,8 +409,8 @@
 		--tv-muted: #f7dde2;
 		--tv-fun-fact: #fae8eb;
 		--tv-held: #e7bfc8;
-		--tv-lost: #dcaab5;
-		--tv-on-champion-lost: #5e3a14;
+		--tv-lost: #c28c99;
+		--tv-on-champion-lost: #744e1c;
 		--tv-line: #a8667a;
 		--tv-path: #ffc94a;
 		--tv-ring: #f08a2c;
@@ -427,8 +428,8 @@
 		--tv-muted: #d5e6db;
 		--tv-fun-fact: #e3efe7;
 		--tv-held: #b9cdbf;
-		--tv-lost: #9fb8a7;
-		--tv-on-champion-lost: #2f4a37;
+		--tv-lost: #789181;
+		--tv-on-champion-lost: #4f5f38;
 		--tv-line: #587762;
 		--tv-path: #ffd23f;
 		--tv-ring: #ff7b7b;
