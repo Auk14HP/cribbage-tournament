@@ -45,7 +45,9 @@ export const confirmColours = {
 	destructive: 'bg-danger text-on-danger hover:brightness-95',
 	safe: 'bg-fill text-on-fill hover:brightness-95',
 };
-export const textInput = 'rounded border border-line bg-canvas px-3 py-1.5 text-ink';
+// A text box's text colour, apart from its box, for anything drawn in the box beside the text.
+export const textInputInk = 'text-ink';
+export const textInput = `rounded border border-line bg-canvas px-3 py-1.5 ${textInputInk}`;
 
 export const dialogBox =
 	'm-auto max-w-lg rounded-lg bg-panel p-6 text-ink shadow-xl backdrop:bg-scrim';
