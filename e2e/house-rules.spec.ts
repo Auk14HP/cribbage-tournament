@@ -48,6 +48,8 @@ for (const viewport of [
 		await showHouseRules(page);
 		const parts = listHouseRulesParts(page);
 		const countLine = findCountLine(page);
+		// In the narrow window the buttons sit below the fold, where clicking one would scroll.
+		await page.getByTestId('House Rules buttons').scrollIntoViewIfNeeded();
 
 		/*
 		 * Each House Rule shown in turn: the first card goes from NEXT to ON THE TV, the
